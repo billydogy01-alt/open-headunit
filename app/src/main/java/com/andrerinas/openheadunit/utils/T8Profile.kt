@@ -89,6 +89,7 @@ object T8Profile {
             s.videoCodec = "H.264"
             // T8 Wi-Fi is usually 2.4 GHz only and API 28 cannot pick the P2P band: 1080p dies there, 480p holds.
             s.resolutionId = Settings.Resolution._800x480.id
+            s.fpsLimit = 30 // default 60; the automatic 30 cap only kicks in after a session that sent no video
             Settings.syncAutoStartOnBootToDeviceStorage(context, true)
             Settings.syncAutoStartOnScreenOnToDeviceStorage(context, true)
             Settings.syncAutoStartOnUsbToDeviceStorage(context, false)

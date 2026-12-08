@@ -57,3 +57,74 @@ Marche même si le Bluetooth de l'autoradio est inutilisable, mais demande un ge
 
 Si l'autoradio accepte adb par Wi-Fi (port 5555) : `tools/t8/t8.sh connect`, puis `diag`, `install`, `optimise`
 (réversible avec `restore`). Le Mac doit être sur le même Wi-Fi (partage de connexion du Pixel).
+
+## 5. Problèmes possibles et solutions
+
+Du plus probable au moins probable. « Paramètres » = les paramètres **d'Open Headunit**, sauf mention contraire.
+
+**Aucun nouveau nom n'apparaît sur le Pixel, ou la fenêtre « Autoriser » ne vient pas.**
+Le Bluetooth « Android » de l'autoradio est caché derrière le module d'appels. Envoie le journal (partie 3)
+et passe à l'essai B. Ne supprime jamais l'association du Pixel avec le module d'appels.
+
+**Le Pixel est associé mais Android Auto ne s'affiche pas.**
+1. Partage de connexion du Pixel **coupé**. Sur l'autoradio (Paramètres Android > Wi-Fi), **oublie** le Wi-Fi
+   du Pixel utilisé à l'installation : s'il s'y raccroche, le Wi-Fi Direct échoue.
+2. Sur le Pixel, engrenage à côté du nom de l'autoradio : laisse **Appels téléphoniques** activé
+   (Android Auto en a besoin pour démarrer, même si les appels passent ailleurs).
+3. Le Pixel accepte peu d'appareils audio Bluetooth à la fois : déconnecte écouteurs ou montre.
+4. Ferme puis rouvre Open Headunit, Pixel déverrouillé. Le Wi-Fi « maison » du Pixel ne gêne pas.
+
+**Wi-Fi Direct ne se connecte jamais, ou l'autoradio redémarre tout seul.**
+Fréquent sur les puces Allwinner. **Paramètres > Transport réseau > Point d'accès**, et active
+**Activer automatiquement le point d'accès** (sinon allume toi-même le point d'accès de l'autoradio dans
+les paramètres Android avant de rouler). Le Pixel rejoint alors le Wi-Fi de l'autoradio.
+
+**L'image saccade, se fige ou a du retard.**
+Le Wi-Fi de l'autoradio est en 2,4 GHz : débit limité. Règle **Limite de FPS** sur **30**, garde
+**Résolution** 800x480, **Codec vidéo** H.264 et **Réduire la vidéo sur une liaison 2,4 GHz** activé.
+Laisse **Forcer le décodage logiciel** désactivé (le décodeur matériel est bien plus rapide ; ne l'active
+que si l'image reste noire ou a de mauvaises couleurs). Si l'appli propose « La limiter à 30 fps ? », accepte.
+Ferme les autres applis (2 Go de mémoire). Icônes trop petites ou trop grosses : **Densité de pixels (DPI)**.
+
+**Pas de son, ou le son reste sur la radio FM.**
+Vérifie **Sortie audio** activée. Après un passage par l'écran de l'autoradio, reviens dans Open Headunit :
+l'appli redemande les haut-parleurs. Sinon choisis une fois la source musique de l'autoradio, puis reviens.
+
+**Le son coupe, grésille ou arrive en retard.**
+Coupures/grésillements : **Sortie AAudio** désactivée, **Multiplicateur de latence audio** à 16x (défaut)
+ou plus, **Utiliser l'audio AAC** activé. Musique coupée pendant le guidage : active **Focus audio statique**.
+Volume : bouton de l'autoradio. Guidage trop fort ou trop faible : **Décalage du volume audio**.
+
+**Ça ne se reconnecte pas tout seul après le contact.**
+Compte 30 s à 1 min (sortie de veille, puis Bluetooth, puis Wi-Fi). Vérifie **Démarrage automatique** :
+**Démarrer au lancement du système** et **Démarrer à l'allumage de l'écran** activés. Si l'autoradio a un
+réglage qui ferme les applis en veille, mets Open Headunit en exception. Sinon : rouvre l'appli, ou coupe et
+rallume le Bluetooth du Pixel.
+
+**Les appels.**
+Le son des appels ne passe jamais par Open Headunit : il passe par le Bluetooth **d'appels** de l'autoradio.
+Garde le Pixel associé aux deux. Si tu n'entends rien pendant un appel, touche sur le Pixel le bouton de sortie
+audio de l'appel et choisis le module d'appels (le nom utilisé avant). « Ok Google » inaudible : dans
+**Paramètres du microphone**, essaie **Source d'entrée du microphone > Défaut**, ou désactive
+**Microphone de l'autoradio** (le Pixel écoute alors lui-même).
+
+**Les boutons au volant.**
+1. Ils doivent d'abord marcher **sans** Open Headunit (volume, piste suivante sur la radio). Sinon c'est le
+   boîtier Raise : dans les réglages voiture/CANBUS de l'autoradio, garde le protocole **Raise**, choisis
+   **45: Peugeot Models** (ou un modèle Citroën/DS3), coupe le contact 10 s et teste. Un modèle à la fois.
+2. Ensuite, dans Open Headunit : **Paramètres > Mappage des touches > Ajouter une association de touche**,
+   appuie sur le bouton du volant, choisis **Piste suivante**, **Piste précédente**, **Commande vocale**,
+   **Téléphone (Accepter)** ou **Fin d'appel (Refuser)**. Le volume reste géré par l'autoradio.
+
+**Plan C : un câble ou un boîtier sans fil.**
+- Le plus simple et le plus stable : un câble USB-C de bonne qualité (10 €) sur le port USB de l'autoradio,
+  case **USB (ou adaptateur)** à l'accueil.
+- Boîtier « Android Auto sans fil » prévu pour les voitures à Android Auto **filaire** : AAWireless
+  (environ 80-90 €), Motorola MA1 (60-90 €), Carlinkit 5.0/2air (50-70 €). Branché sur l'USB de l'autoradio,
+  il se présente comme un téléphone et Open Headunit le reconnaît en USB (active **Détecter
+  téléphones/dongles AA branchés** et **Connecter au branchement**). Le Pixel lui parle en Wi-Fi 5 GHz :
+  souvent plus fluide que le Natif. Limites : prix, 20-40 s au démarrage, appels toujours par le module
+  d'appels, et aucune garantie sur cet autoradio. Achète-le avec retour gratuit.
+  **N'achète pas** les « AI Box » ni les boîtiers « pour autoradio Android / Autokit » : autre système.
+- Si l'autoradio a une appli du fabricant (« ZLink », « TLink », « Carlink »…), essaie-la : certaines font
+  Android Auto sans fil via le module d'appels.
