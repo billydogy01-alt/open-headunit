@@ -26,7 +26,11 @@ object T8Profile {
     private val BT_NODES = listOf(
         "/dev/goc_serial", "/dev/rf_serial", "/dev/zj_bt_serial", "/dev/auto_serial", "/dev/socket/zj_bt_socket",
         "/dev/ttyS1", "/dev/ttyS2", "/dev/ttyS3", "/dev/ttyS4", "/system/bin/gocsdk", "/system/bin/gocsdk_zj",
+        // TopWay/goc module (BC6/BC8): its data sockets and firmware, the lead for a vendor route of our own
+        "/dev/socket/goc_spp", "/dev/socket/goc_rfcom", "/system/etc/goc", "/system/bin/fscsdkbw123",
     )
+    private val VENDOR_SOCKET = Regex("goc|zj_|zlink|rfcom|bluetooth|spp|bt_|_bt")
+    private val VENDOR_APP = Regex("^com\\.tw\\.|zlink|zjinnova|tlink|speedplay|carlink|carplay|autokit|gocsdk")
     private val PROPS = listOf(
         "ro.hardware", "ro.board.platform", "ro.product.board", "ro.build.type", "bt.goc.type",
         "persist.bt.goc.type", "ro.bt.chip", "persist.sys.bt.module", "ro.adb.secure", "service.adb.tcp.port",
@@ -57,6 +61,13 @@ object T8Profile {
             wifiDirect = pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_WIFI_DIRECT),
             nodeExists = { java.io.File(it).exists() },
             property = { SystemProperties.get(it, "") ?: "" },
+            // rfkill says whether Android drives a Bluetooth radio at all; "wlan" only means its stack is hollow
+            traces = "rfkill=" + runCatching {
+                java.io.File("/sys/class/rfkill").listFiles()!!
+                    .joinToString(",") { java.io.File(it, "type").readText().trim() }
+            }.getOrElse { "?" } +
+                " sockets=" + runCatching { vendorSockets(java.io.File("/proc/net/unix").readLines()) }.getOrElse { "?" } +
+                " apps=" + runCatching { vendorApps(pm.getInstalledPackages(0).map { it.packageName }) }.getOrElse { "?" },
         )
     } catch (e: Exception) {
         "T8Diag: failed ${e.javaClass.simpleName}: ${e.message}"
@@ -69,14 +80,24 @@ object T8Profile {
         wifiDirect: Boolean,
         nodeExists: (String) -> Boolean,
         property: (String) -> String,
+        traces: String = "",
     ): String {
         val nodes = BT_NODES.filter(nodeExists).ifEmpty { listOf("none") }.joinToString(",")
         val props = PROPS.joinToString(" ") { "$it=${property(it).ifEmpty { "-" }}" }
         // logs get shared: keep the vendor half of the MAC only
         val addr = btSecureAddress?.split(':')?.take(3)?.joinToString(":", postfix = ":xx:xx:xx") ?: "-"
         return "T8Diag: t8=$isT8 bt[$btState addr=$addr] wifiDirect=$wifiDirect " +
-            "btNodes=$nodes | $props | hw=${Build.HARDWARE} board=${Build.BOARD} product=${Build.PRODUCT}"
+            "btNodes=$nodes | $traces | $props | hw=${Build.HARDWARE} board=${Build.BOARD} product=${Build.PRODUCT}"
     }
+
+    /** Named unix sockets of a vendor Bluetooth daemon; /proc/net/unix is readable up to Android 9. */
+    internal fun vendorSockets(procNetUnix: List<String>): String =
+        procNetUnix.map { it.substringAfterLast(' ') }.filter { VENDOR_SOCKET.containsMatchIn(it) }
+            .distinct().take(20).joinToString(",").ifEmpty { "none" }
+
+    /** Installed apps that drive the vendor module or do wireless projection. */
+    internal fun vendorApps(packages: List<String>): String =
+        packages.filter { VENDOR_APP.containsMatchIn(it) }.sorted().take(30).joinToString(",").ifEmpty { "none" }
 
     fun applyOnce(context: Context) {
         if (!isAllwinnerT8()) return

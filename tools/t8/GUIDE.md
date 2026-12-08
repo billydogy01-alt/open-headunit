@@ -1,11 +1,11 @@
-# Android Auto sans fil sur l'autoradio T8 — guide pas à pas (v4)
+# Android Auto sans fil sur l'autoradio T8 — guide pas à pas (v5)
 
 Matériel : autoradio OCTOPUS-CORE T8 (Android 9, 2 Go) dans la DS3, téléphone Google Pixel 8a.
 Aucun câble : l'autoradio n'a pas de prise USB.
 
 ## L'essentiel en 30 secondes
 
-L'appli **Open Headunit** (version T8 v4, compilée et réglée pour cet autoradio) affiche l'Android Auto du Pixel
+L'appli **Open Headunit** (version T8 v5, compilée et réglée pour cet autoradio) affiche l'Android Auto du Pixel
 sur l'écran. Il y a deux façons de la relier au Pixel :
 
 - **A. Automatique** (Bluetooth puis Wi-Fi), comme ZLink : rien à faire à chaque trajet. Possible seulement si
@@ -16,22 +16,24 @@ sur l'écran. Il y a deux façons de la relier au Pixel :
   Google ne permet à aucune appli de le faire à ta place.
 
 L'essai A dit en 5 minutes si la façon A est possible. Sinon, passe à l'essai B.
+**Dans tous les cas, envoie-moi le journal (partie 3)** : il dit quel module Bluetooth a l'autoradio, et c'est
+ce qu'il faut pour que l'appli passe par ce module comme ZLink.
 
 L'icône « Android Auto » de l'autoradio est l'appli Google pour téléphones : **ne l'ouvre jamais**, c'est elle
 qui dit « Ce téléphone n'est plus compatible ».
 
-## 1. Installer la v4 (5 minutes, une seule fois)
+## 1. Installer la v5 (5 minutes, une seule fois)
 
 1. Sur le Pixel : active le **Partage de connexion** (point d'accès Wi-Fi).
 2. Sur l'autoradio : connecte le Wi-Fi au point d'accès du Pixel. S'il n'apparaît pas : le Wi-Fi de l'autoradio
    ne capte sans doute que le 2,4 GHz. Sur le Pixel, dans les réglages du point d'accès Wi-Fi, choisis
    **2,4 GHz** dans **Vitesse et compatibilité** (ou active **Étendre la compatibilité**).
 3. Sur l'autoradio, ouvre le navigateur et tape : `github.com/billydogy01-alt/open-headunit/releases/latest`
-4. Touche **OpenHeadunit-T8-v4.apk**, puis ouvre le fichier et touche **Installer**. Si Android demande
+4. Touche **OpenHeadunit-T8-v5.apk**, puis ouvre le fichier et touche **Installer**. Si Android demande
    d'autoriser les « sources inconnues », accepte pour le navigateur.
    Si Android répond « Application non installée » ou parle de conflit : désinstalle l'appli « Open Headunit »
-   ou « Headunit Revived » déjà présente (Paramètres > Applications), puis recommence. La v3 de ce guide, elle,
-   est mise à jour sans rien désinstaller.
+   ou « Headunit Revived » déjà présente (Paramètres > Applications), puis recommence. Les versions v3 et v4,
+   elles, sont mises à jour sans rien désinstaller.
 5. Sur le Pixel, coupe le Partage de connexion. Sur l'autoradio (Paramètres Android > Wi-Fi), **oublie** ce
    Wi-Fi : s'il s'y raccroche, l'essai A échoue.
 
