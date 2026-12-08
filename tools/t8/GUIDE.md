@@ -11,7 +11,9 @@ dit « Ce téléphone n'est plus compatible ».
 1. Sur l'autoradio : **Paramètres > Applications**. Désinstalle **toutes** les applis nommées
    « Headunit Revived » ou « Open Headunit » (les anciennes versions bloquent l'installation).
 2. Sur le Pixel : active le **Partage de connexion** (point d'accès Wi-Fi).
-3. Sur l'autoradio : connecte le Wi-Fi au point d'accès du Pixel.
+3. Sur l'autoradio : connecte le Wi-Fi au point d'accès du Pixel. S'il n'apparaît pas : le Wi-Fi de
+   l'autoradio ne capte sans doute que le 2,4 GHz. Sur le Pixel, dans les réglages du point d'accès Wi-Fi,
+   choisis **2,4 GHz** dans **Vitesse et compatibilité** (ou active **Étendre la compatibilité**).
 4. Sur l'autoradio, ouvre le navigateur et tape :
    `github.com/billydogy01-alt/open-headunit/releases/latest`
 5. Touche le fichier qui finit par **.apk** pour le télécharger, puis ouvre-le et touche **Installer**.
@@ -116,15 +118,17 @@ audio de l'appel et choisis le module d'appels (le nom utilisé avant). « Ok Go
    appuie sur le bouton du volant, choisis **Piste suivante**, **Piste précédente**, **Commande vocale**,
    **Téléphone (Accepter)** ou **Fin d'appel (Refuser)**. Le volume reste géré par l'autoradio.
 
-**Plan C : un câble ou un boîtier sans fil.**
-- Le plus simple et le plus stable : un câble USB-C de bonne qualité (10 €) sur le port USB de l'autoradio,
-  case **USB (ou adaptateur)** à l'accueil.
-- Boîtier « Android Auto sans fil » prévu pour les voitures à Android Auto **filaire** : AAWireless
-  (environ 80-90 €), Motorola MA1 (60-90 €), Carlinkit 5.0/2air (50-70 €). Branché sur l'USB de l'autoradio,
-  il se présente comme un téléphone et Open Headunit le reconnaît en USB (active **Détecter
-  téléphones/dongles AA branchés** et **Connecter au branchement**). Le Pixel lui parle en Wi-Fi 5 GHz :
-  souvent plus fluide que le Natif. Limites : prix, 20-40 s au démarrage, appels toujours par le module
-  d'appels, et aucune garantie sur cet autoradio. Achète-le avec retour gratuit.
-  **N'achète pas** les « AI Box » ni les boîtiers « pour autoradio Android / Autokit » : autre système.
-- Si l'autoradio a une appli du fabricant (« ZLink », « TLink », « Carlink »…), essaie-la : certaines font
-  Android Auto sans fil via le module d'appels.
+**Plan C : si les essais A et B échouent tous les deux.**
+L'autoradio n'a pas de prise USB : pas de câble, et pas de boîtier « Android Auto sans fil » (AAWireless,
+Motorola MA1, Carlinkit), car ils se branchent tous en USB.
+1. **L'appli du fabricant.** Dans la liste des applis de l'autoradio, cherche « ZLink », « TLink » ou
+   « Carlink ». Certaines font Android Auto sans fil en passant par le Bluetooth d'appels, celui
+   qu'Open Headunit ne peut pas utiliser. Ferme Open Headunit, puis essaie-la avec le Bluetooth et le Wi-Fi
+   du Pixel allumés.
+2. **Le même service, sans Android Auto.**
+   - GPS : Waze ou Google Maps installé sur l'autoradio (si le Play Store est présent), avec le Partage de
+     connexion du Pixel. Dans Google Maps, télécharge à la maison la carte de ta région pour rouler sans données.
+   - Musique : le Pixel envoie le son en Bluetooth à l'autoradio (sa source Bluetooth), ou Spotify /
+     YouTube Music installé sur l'autoradio.
+   - Appels : comme aujourd'hui, par le Bluetooth d'appels de l'autoradio.
+   - Encore plus simple : le Pixel sur un support avec Google Maps, le son par le Bluetooth de l'autoradio.
