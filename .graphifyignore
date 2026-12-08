@@ -1,2 +1,4 @@
 app/src/main/cpp/ffmpeg/
 tools/
+app/src/test/
+app/src/androidTest/
