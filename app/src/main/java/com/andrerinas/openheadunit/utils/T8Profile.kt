@@ -68,13 +68,15 @@ object T8Profile {
     ): String {
         val nodes = BT_NODES.filter(nodeExists).ifEmpty { listOf("none") }.joinToString(",")
         val props = PROPS.joinToString(" ") { "$it=${property(it).ifEmpty { "-" }}" }
-        return "T8Diag: t8=$isT8 bt[$btState addr=${btSecureAddress ?: "-"}] wifiDirect=$wifiDirect " +
+        // logs get shared: keep the vendor half of the MAC only
+        val addr = btSecureAddress?.split(':')?.take(3)?.joinToString(":", postfix = ":xx:xx:xx") ?: "-"
+        return "T8Diag: t8=$isT8 bt[$btState addr=$addr] wifiDirect=$wifiDirect " +
             "btNodes=$nodes | $props | hw=${Build.HARDWARE} board=${Build.BOARD} product=${Build.PRODUCT}"
     }
 
     fun applyOnce(context: Context) {
         if (!isAllwinnerT8()) return
-        AppLog.i(diagnostics(context)) // binder + reflection: only T8s pay for it on the main thread
+        Thread { AppLog.i(diagnostics(context)) }.start() // binder + file checks: keep them off app start
         val flags = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         applyBluetoothFix(context, flags)
         if (flags.getBoolean(KEY_APPLIED, false)) return
@@ -154,6 +156,14 @@ object T8Profile {
             override fun onReceive(context: Context, intent: android.content.Intent) {
                 val state = intent.getIntExtra(android.bluetooth.BluetoothDevice.EXTRA_BOND_STATE, -1)
                 if (state != android.bluetooth.BluetoothDevice.BOND_BONDED) return
+                @Suppress("DEPRECATION")
+                val device = intent.getParcelableExtra<android.bluetooth.BluetoothDevice>(
+                    android.bluetooth.BluetoothDevice.EXTRA_DEVICE
+                ) ?: return
+                // the broadcast is not protected: trust the radio, not the extra; and ignore headsets
+                val real = runCatching { device.bondState == android.bluetooth.BluetoothDevice.BOND_BONDED }.getOrDefault(false)
+                val major = runCatching { device.bluetoothClass?.majorDeviceClass }.getOrNull()
+                if (!real || (major != null && major != android.bluetooth.BluetoothClass.Device.Major.PHONE)) return
                 flags.edit().putBoolean(KEY_PAIRED_SEEN, true).apply()
                 runCatching { app.unregisterReceiver(this) }
                 AppLog.i("T8Profile: phone bonded with the Android radio, restarting wireless")

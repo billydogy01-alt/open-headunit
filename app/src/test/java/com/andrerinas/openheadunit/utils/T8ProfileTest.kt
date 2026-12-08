@@ -24,6 +24,7 @@ class T8ProfileTest {
         assertTrue(line, "bt.goc.type=7" in line && "ro.bt.chip=-" in line)
         assertTrue(line, "bt[no-adapter addr=-]" in line && "wifiDirect=true" in line)
         assertTrue(T8Profile.describe(false, "x", null, false, { false }, { "" }).contains("btNodes=none"))
+        assertTrue(T8Profile.describe(true, "x", "22:22:AB:CD:EF:01", false, { false }, { "" }).contains("addr=22:22:AB:xx:xx:xx]"))
     }
 
     @Test

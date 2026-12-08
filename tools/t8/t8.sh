@@ -47,7 +47,7 @@ install_apk() {
 }
 
 optimise() {
-  # Tout est réversible avec ./t8.sh restore.
+  # ./t8.sh restore remet les animations et réactive l'appli Google Android Auto.
   sh_ settings put global window_animation_scale 0.5
   sh_ settings put global transition_animation_scale 0.5
   sh_ settings put global animator_duration_scale 0.5
@@ -65,6 +65,7 @@ optimise() {
 restore() {
   for k in window_animation_scale transition_animation_scale animator_duration_scale; do sh_ settings put global $k 1; done
   sh_ pm enable com.google.android.projection.gearhead 2>/dev/null
+  sh_ dumpsys deviceidle whitelist -$PKG >/dev/null
   echo "Réglages d'origine remis"
 }
 

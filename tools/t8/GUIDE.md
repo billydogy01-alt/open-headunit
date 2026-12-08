@@ -56,7 +56,7 @@ Marche même si le Bluetooth de l'autoradio est inutilisable, mais demande un ge
 ## Pour l'assistant (Mac, facultatif)
 
 Si l'autoradio accepte adb par Wi-Fi (port 5555) : `tools/t8/t8.sh connect`, puis `diag`, `install`, `optimise`
-(réversible avec `restore`). Le Mac doit être sur le même Wi-Fi (partage de connexion du Pixel).
+(`restore` remet les animations et l'appli Google « Android Auto » ; le reste est sans danger). Le Mac doit être sur le même Wi-Fi (partage de connexion du Pixel).
 
 ## 5. Problèmes possibles et solutions
 
@@ -105,7 +105,7 @@ rallume le Bluetooth du Pixel.
 Le son des appels ne passe jamais par Open Headunit : il passe par le Bluetooth **d'appels** de l'autoradio.
 Garde le Pixel associé aux deux. Si tu n'entends rien pendant un appel, touche sur le Pixel le bouton de sortie
 audio de l'appel et choisis le module d'appels (le nom utilisé avant). « Ok Google » inaudible : dans
-**Paramètres du microphone**, essaie **Source d'entrée du microphone > Défaut**, ou désactive
+**Paramètres du microphone**, essaie **Source d'entrée du microphone > Défaut (Le système décide)**, ou désactive
 **Microphone de l'autoradio** (le Pixel écoute alors lui-même).
 
 **Les boutons au volant.**
