@@ -10,6 +10,7 @@ object T8Profile {
     private const val PREFS = "t8_profile"
     private const val KEY_APPLIED = "applied-v1"
     private const val KEY_BT_FIX = "bt-fix-v1"
+    private const val KEY_PAIRED_SEEN = "paired-seen"
     // sun8iw6 = A83T/T8 platform; sun8iw11 = R40/T3 boards sold as "T8"; astar / t8_p = vendor board names.
     private val MARKERS = listOf("sun8iw6", "sun8iw11", "astar", "t8_p")
 
@@ -38,9 +39,10 @@ object T8Profile {
             bt == null -> "no-adapter"
             else -> "state=${bt.state} name=${runCatching { bt.name }.getOrNull()} " +
                 "bonded=${runCatching { bt.bondedDevices.size }.getOrElse { "?" }}"
-        } + " radios=" + runCatching {
-            BluetoothHelper.getAllBluetoothAdapterHandles(context).joinToString("/") { "${it.serviceName}:${it.adapter.state}" }
-        }.getOrElse { "?" }
+        } + " radios=" + runCatching { BluetoothHelper.listBluetoothServices().joinToString("/") }.getOrElse { "?" } +
+            " 5ghz=" + runCatching {
+                (context.applicationContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager).is5GHzBandSupported
+            }.getOrElse { "?" }
         describe(
             isT8 = isAllwinnerT8(),
             btState = btState,
@@ -74,7 +76,6 @@ object T8Profile {
         AppLog.i(diagnostics(context)) // binder + reflection: only T8s pay for it on the main thread
         val flags = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         applyBluetoothFix(context, flags)
-        askToPairIfNoPhone(context)
         if (flags.getBoolean(KEY_APPLIED, false)) return
         try {
             val s = Settings(context)
@@ -85,6 +86,8 @@ object T8Profile {
             s.autoStartOnScreenOn = true
             s.autoConnectLastSession = true
             s.videoCodec = "H.264"
+            // T8 Wi-Fi is usually 2.4 GHz only and API 28 cannot pick the P2P band: 1080p dies there, 480p holds.
+            s.resolutionId = Settings.Resolution._800x480.id
             Settings.syncAutoStartOnBootToDeviceStorage(context, true)
             Settings.syncAutoStartOnScreenOnToDeviceStorage(context, true)
             Settings.syncAutoStartOnUsbToDeviceStorage(context, false)
@@ -95,25 +98,29 @@ object T8Profile {
         }
     }
 
-    /**
-     * TopWay-style units carry a vendor module for calls and a separate Android data radio that starts OFF
-     * (upstream issue #1241: Native AA works once that radio is enabled and the external-BT override is on).
-     * Applied even after onboarding: both switches only widen what Native AA may try.
-     */
+    @Volatile private var pairAskedThisProcess = false
+
     /**
      * TopWay settings pair the phone with the vendor call module, never with the Android radio Native AA
-     * listens on. With nothing bonded there, ask Android to switch that radio on and make it visible for
-     * 5 minutes (one "Allow" tap) so the phone can pair with it. Android 9 still allows this from onCreate.
+     * listens on. Called from the main screen once onboarding is done: with no phone bonded to that radio
+     * yet, ask Android to switch it on and make it visible for 5 minutes (one "Allow" tap). A radio that is
+     * OFF reports no bonds, so once a bond has been seen we never ask again; and at most once per process.
      */
-    private fun askToPairIfNoPhone(context: Context) {
+    fun askToPairIfNoPhone(activity: android.app.Activity) {
+        if (pairAskedThisProcess || !isAllwinnerT8()) return
+        val flags = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (flags.getBoolean(KEY_PAIRED_SEEN, false)) return
         try {
             @Suppress("DEPRECATION")
             val bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter() ?: return
-            if (bt.isEnabled && bt.bondedDevices.isNotEmpty()) return
-            context.startActivity(
+            if (bt.isEnabled && bt.bondedDevices.isNotEmpty()) {
+                flags.edit().putBoolean(KEY_PAIRED_SEEN, true).apply()
+                return
+            }
+            pairAskedThisProcess = true
+            activity.startActivity(
                 android.content.Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
                     .putExtra(android.bluetooth.BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300)
-                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
             )
             AppLog.i("T8Profile: no phone paired with the Android radio, asked to make it discoverable")
         } catch (e: Exception) {
@@ -121,6 +128,11 @@ object T8Profile {
         }
     }
 
+    /**
+     * TopWay-style units carry a vendor module for calls and a separate Android data radio that starts OFF
+     * (upstream issue #1241: Native AA works once that radio is enabled and the external-BT override is on).
+     * Applied even after onboarding: both switches only widen what Native AA may try.
+     */
     private fun applyBluetoothFix(context: Context, flags: android.content.SharedPreferences) {
         if (flags.getBoolean(KEY_BT_FIX, false)) return
         try {

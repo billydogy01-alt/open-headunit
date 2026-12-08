@@ -20,16 +20,20 @@ dit « Ce téléphone n'est plus compatible ».
 ## 2. Essai A — connexion automatique (mode Natif, Bluetooth + Wi-Fi)
 
 1. Sur le Pixel : **coupe le Partage de connexion**. Laisse le **Bluetooth** et le **Wi-Fi** allumés.
-2. Ouvre **Open Headunit** sur l'autoradio. L'écran d'accueil s'affiche la première fois :
-   garde **Android Auto** et **Wi-Fi** cochés, **ne coche pas** « Self Mode », puis avance jusqu'au bout.
-   Le profil T8 a déjà tout réglé (mode **Natif**, Bluetooth, démarrage automatique).
-3. Une fenêtre Android demande d'**activer le Bluetooth et de rendre l'appareil visible** : touche **Autoriser**.
-   (C'est le Bluetooth « Android » de l'autoradio, différent de celui des appels.)
-4. Tout de suite, sur le Pixel : **Paramètres > Appareils connectés > Associer un nouvel appareil**.
-   Choisis le nom **qui n'est pas** celui que tu utilises déjà pour les appels (souvent « Topway », « T8 » ou « Android »).
-   Accepte le code sur les deux écrans. Tu as 5 minutes.
-5. Attends 2 minutes, appli ouverte. Si Android Auto s'affiche : c'est gagné, il se reconnectera seul à chaque démarrage.
-   Si la fenêtre de l'étape 3 ne vient pas ou si aucun nouveau nom n'apparaît, passe à la partie 3 ci-dessous.
+   Vérifie **Paramètres > Appareils connectés > Préférences de connexion > Android Auto** :
+   l'option **Android Auto sans fil** doit être activée.
+2. Ouvre **Open Headunit** sur l'autoradio. La première fois, un écran d'accueil s'affiche :
+   garde **Android Auto** et **Wi-Fi** cochés, **ne coche pas** « Mode autonome », puis avance jusqu'au bout.
+   Le profil T8 a déjà tout réglé (mode **Natif**, Bluetooth, résolution 800x480, démarrage automatique).
+3. Arrivé sur l'écran principal, une fenêtre Android demande d'**activer le Bluetooth et de rendre l'appareil
+   visible** : touche **Autoriser**. C'est le Bluetooth « Android » de l'autoradio, différent de celui des appels.
+4. Tout de suite (tu as 5 minutes), sur le Pixel : **Paramètres > Appareils connectés > Associer un nouvel appareil**.
+   Choisis le **nouveau nom qui vient d'apparaître** (pas celui que tu utilises pour les appels ; ça peut être
+   « Topway », « T8 », « Android »…). Accepte le code sur les deux écrans.
+5. **Ferme puis rouvre Open Headunit** (ou touche son bouton Wi-Fi). Déverrouille le Pixel :
+   accepte les fenêtres d'Android Auto (première connexion, autorisations).
+6. Attends 2 minutes, appli ouverte. Si Android Auto s'affiche : c'est gagné, il se reconnectera seul à chaque démarrage.
+   Si la fenêtre de l'étape 3 ne vient pas, ou si aucun nouveau nom n'apparaît sur le Pixel, passe à la partie 3.
 
 ## 3. Si l'essai A échoue : envoyer le journal
 
@@ -41,8 +45,8 @@ est utilisable par l'appli ou caché derrière un module du fabricant.
 
 Marche même si le Bluetooth de l'autoradio est inutilisable, mais demande un geste sur le Pixel à chaque trajet.
 
-1. Sur le Pixel, une seule fois : **Paramètres > Applis > Android Auto > Paramètres supplémentaires dans l'appli**,
-   touche **Version** 10 fois et accepte : le mode développeur est activé.
+1. Sur le Pixel, une seule fois : **Paramètres > Appareils connectés > Préférences de connexion > Android Auto**,
+   descends jusqu'à **Version** et touche-la 10 fois, puis accepte : le mode développeur est activé.
 2. À chaque trajet : menu **⋮ > Démarrer le serveur de l'unité principale** (Start head unit server),
    puis active le **Partage de connexion**.
 3. Sur l'autoradio : Open Headunit > **Paramètres > Mode sans fil > Serveur Headunit**,

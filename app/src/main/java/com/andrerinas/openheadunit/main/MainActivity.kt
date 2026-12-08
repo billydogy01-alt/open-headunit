@@ -1342,6 +1342,9 @@ class MainActivity : BaseActivity() {
         applyWindowBackground()
 
         checkSetupFlow()
+        if (Settings(this).onboardingVersion >= OnboardingActivity.CURRENT_ONBOARDING_VERSION) {
+            com.andrerinas.openheadunit.utils.T8Profile.askToPairIfNoPhone(this)
+        }
 
         requestedOrientation = Settings(this).screenOrientation.androidOrientation
         ContextCompat.registerReceiver(this, orientationReceiver, android.content.IntentFilter(AapService.ACTION_ORIENTATION_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
