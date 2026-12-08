@@ -1,0 +1,78 @@
+#!/bin/bash
+# Outils Mac -> autoradio T8 par Wi-Fi (pas de câble). Usage : ./t8.sh connect|diag|install APK|optimise|restore [IP]
+set -u
+ADB="${ADB:-$HOME/android-tools/platform-tools/adb}"
+PKG=com.andrerinas.headunitrevived
+IP_FILE="$HOME/.t8-ip"
+
+find_ip() {
+  [ -n "${1:-}" ] && { echo "$1"; return; }
+  [ -s "$IP_FILE" ] && { cat "$IP_FILE"; return; }
+  # Partage de connexion du Pixel : les voisins du sous-réseau, sauf la passerelle (le téléphone).
+  local gw; gw=$(route -n get default 2>/dev/null | awk '/gateway/{print $2}')
+  for ip in $(arp -an | grep -o '([0-9.]*)' | tr -d '()' | grep -v "^$gw$"); do
+    nc -z -G 1 "$ip" 5555 2>/dev/null && { echo "$ip"; return; }
+  done
+}
+
+connect() {
+  local ip; ip=$(find_ip "${1:-}")
+  [ -z "$ip" ] && { echo "Autoradio introuvable sur le port 5555 (adb Wi-Fi fermé ?). Donne l'IP : ./t8.sh connect 192.168.x.y"; return 1; }
+  "$ADB" connect "$ip:5555" | grep -q connected && echo "$ip" > "$IP_FILE" && echo "Connecté à $ip" || { echo "Échec adb sur $ip:5555"; return 1; }
+}
+
+sh_() { "$ADB" -s "$(cat "$IP_FILE"):5555" shell "$@"; }
+
+diag() {
+  local out="t8-diag-$(date +%Y%m%d-%H%M).txt"
+  {
+    echo "== id"; sh_ id
+    echo "== props"; sh_ getprop | grep -i -E 'bt|blue|goc|wifi|p2p|hardware|board|platform|build\.(type|tags|display)|adb|debuggable|secure|product'
+    echo "== bt nodes"; sh_ 'ls -l /dev/goc* /dev/rf_serial /dev/zj_bt_serial /dev/auto_serial /dev/ttyS* /dev/socket/ 2>&1; ls /system/bin /vendor/bin 2>/dev/null | grep -i -E "goc|bt|blue|zlink"'
+    echo "== features"; sh_ pm list features | grep -i -E 'bluetooth|wifi'
+    echo "== packages"; sh_ pm list packages -f | grep -i -E 'bt|blue|goc|zlink|carplay|gearhead|projection|headunit|topway|\.tw\.'
+    echo "== bluetooth"; sh_ dumpsys bluetooth_manager | head -80
+    echo "== wifi p2p"; sh_ dumpsys wifip2p | head -60
+    echo "== memoire/cpu"; sh_ 'cat /proc/meminfo | head -5; cat /proc/loadavg; dumpsys cpuinfo | head -25'
+    echo "== app"; sh_ dumpsys package $PKG | grep -E 'versionName|granted=false' | head -40
+    echo "== logcat"; "$ADB" -s "$(cat "$IP_FILE"):5555" logcat -d -t 5000 | grep -i -E 'T8Diag|T8Profile|NativeAA|Bluetooth|WifiP2p|rfcomm|AapService|LogExporter' | tail -600
+  } > "$out" 2>&1
+  echo "Diagnostic écrit dans $out"
+}
+
+install_apk() {
+  "$ADB" -s "$(cat "$IP_FILE"):5555" install -r -g "$1" 2>&1 | tail -2 | grep -q Success && { echo "Installé"; return; }
+  echo "Signature différente : désinstallation de l'ancienne version (réglages perdus), puis installation."
+  "$ADB" -s "$(cat "$IP_FILE"):5555" uninstall $PKG >/dev/null; "$ADB" -s "$(cat "$IP_FILE"):5555" install -g "$1"
+}
+
+optimise() {
+  # Tout est réversible avec ./t8.sh restore.
+  sh_ settings put global window_animation_scale 0.5
+  sh_ settings put global transition_animation_scale 0.5
+  sh_ settings put global animator_duration_scale 0.5
+  sh_ dumpsys deviceidle whitelist +$PKG
+  sh_ cmd appops set $PKG RUN_IN_BACKGROUND allow
+  sh_ cmd appops set $PKG SYSTEM_ALERT_WINDOW allow
+  for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION RECORD_AUDIO READ_PHONE_STATE READ_CONTACTS CALL_PHONE READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE; do
+    sh_ pm grant $PKG android.permission.$p 2>/dev/null
+  done
+  # L'appli Google « Android Auto » de l'autoradio affiche « téléphone plus compatible » : on la masque.
+  sh_ pm list packages | grep -q com.google.android.projection.gearhead && sh_ pm disable-user --user 0 com.google.android.projection.gearhead
+  echo "Optimisation appliquée"
+}
+
+restore() {
+  for k in window_animation_scale transition_animation_scale animator_duration_scale; do sh_ settings put global $k 1; done
+  sh_ pm enable com.google.android.projection.gearhead 2>/dev/null
+  echo "Réglages d'origine remis"
+}
+
+case "${1:-}" in
+  connect) connect "${2:-}";;
+  diag) diag;;
+  install) install_apk "$2";;
+  optimise) optimise;;
+  restore) restore;;
+  *) echo "Usage : $0 connect [IP] | diag | install fichier.apk | optimise | restore"; exit 1;;
+esac

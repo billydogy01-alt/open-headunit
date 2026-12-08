@@ -15,6 +15,18 @@ class T8ProfileTest {
     }
 
     @Test
+    fun describeListsOnlyPresentNodesAndMarksEmptyProps() {
+        val line = T8Profile.describe(
+            isT8 = true, btState = "no-adapter", btSecureAddress = null, wifiDirect = true,
+            nodeExists = { it == "/dev/goc_serial" }, property = { if (it == "bt.goc.type") "7" else "" },
+        )
+        assertTrue(line, "btNodes=/dev/goc_serial |" in line)
+        assertTrue(line, "bt.goc.type=7" in line && "ro.bt.chip=-" in line)
+        assertTrue(line, "bt[no-adapter addr=-]" in line && "wifiDirect=true" in line)
+        assertTrue(T8Profile.describe(false, "x", null, false, { false }, { "" }).contains("btNodes=none"))
+    }
+
+    @Test
     fun ignoresOtherDevices() {
         assertFalse(T8Profile.matches("qcom msm8953 sdm450 phone"))
         assertFalse(T8Profile.matches("sun50iw1 a64 tablet tablet"))

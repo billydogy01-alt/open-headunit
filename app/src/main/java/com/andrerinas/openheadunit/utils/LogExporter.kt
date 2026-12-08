@@ -449,6 +449,7 @@ object LogExporter {
                     "exportElapsedMs=${SystemClock.elapsedRealtime()} " +
                     "(identifies the exporting app; earlier captured sessions may differ)\n" +
                     AudioDiagnostics.snapshot(SystemClock.elapsedRealtime()) + "\n" +
+                    T8Profile.diagnostics(context) + "\n" +
                     AppLog.recentLogSnapshot() + "\n").toByteArray())
             }
         } catch (e: Exception) {

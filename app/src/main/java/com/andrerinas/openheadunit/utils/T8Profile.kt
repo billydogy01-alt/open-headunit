@@ -9,6 +9,7 @@ import java.util.Locale
 object T8Profile {
     private const val PREFS = "t8_profile"
     private const val KEY_APPLIED = "applied-v1"
+    private const val KEY_BT_FIX = "bt-fix-v1"
     // sun8iw6 = A83T/T8 platform; sun8iw11 = R40/T3 boards sold as "T8"; astar / t8_p = vendor board names.
     private val MARKERS = listOf("sun8iw6", "sun8iw11", "astar", "t8_p")
 
@@ -17,9 +18,62 @@ object T8Profile {
     fun isAllwinnerT8(): Boolean =
         matches(listOf(Build.HARDWARE, Build.BOARD, Build.DEVICE, Build.PRODUCT).joinToString(" "))
 
+    // Vendor Bluetooth-module traces seen on TopWay/Allwinner units; tells "radio absent" from "module behind a daemon".
+    private val BT_NODES = listOf(
+        "/dev/goc_serial", "/dev/rf_serial", "/dev/zj_bt_serial", "/dev/auto_serial", "/dev/socket/zj_bt_socket",
+        "/dev/ttyS1", "/dev/ttyS2", "/dev/ttyS3", "/dev/ttyS4", "/system/bin/gocsdk", "/system/bin/gocsdk_zj",
+    )
+    private val PROPS = listOf(
+        "ro.hardware", "ro.board.platform", "ro.product.board", "ro.build.type", "bt.goc.type",
+        "persist.bt.goc.type", "ro.bt.chip", "persist.sys.bt.module", "ro.adb.secure", "service.adb.tcp.port",
+    )
+
+    /** One log line answering "why does Native AA not reach the phone on this T8": BT radio, BT module, Wi-Fi Direct. */
+    fun diagnostics(context: Context): String = try {
+        val pm = context.packageManager
+        @Suppress("DEPRECATION")
+        val bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter()
+        val btState = when {
+            !pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH) -> "no-feature"
+            bt == null -> "no-adapter"
+            else -> "state=${bt.state} name=${runCatching { bt.name }.getOrNull()} " +
+                "bonded=${runCatching { bt.bondedDevices.size }.getOrElse { "?" }}"
+        } + " radios=" + runCatching {
+            BluetoothHelper.getAllBluetoothAdapterHandles(context).joinToString("/") { "${it.serviceName}:${it.adapter.state}" }
+        }.getOrElse { "?" }
+        describe(
+            isT8 = isAllwinnerT8(),
+            btState = btState,
+            btSecureAddress = runCatching {
+                android.provider.Settings.Secure.getString(context.contentResolver, "bluetooth_address")
+            }.getOrNull(),
+            wifiDirect = pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_WIFI_DIRECT),
+            nodeExists = { java.io.File(it).exists() },
+            property = { SystemProperties.get(it, "") ?: "" },
+        )
+    } catch (e: Exception) {
+        "T8Diag: failed ${e.javaClass.simpleName}: ${e.message}"
+    }
+
+    internal fun describe(
+        isT8: Boolean,
+        btState: String,
+        btSecureAddress: String?,
+        wifiDirect: Boolean,
+        nodeExists: (String) -> Boolean,
+        property: (String) -> String,
+    ): String {
+        val nodes = BT_NODES.filter(nodeExists).ifEmpty { listOf("none") }.joinToString(",")
+        val props = PROPS.joinToString(" ") { "$it=${property(it).ifEmpty { "-" }}" }
+        return "T8Diag: t8=$isT8 bt[$btState addr=${btSecureAddress ?: "-"}] wifiDirect=$wifiDirect " +
+            "btNodes=$nodes | $props | hw=${Build.HARDWARE} board=${Build.BOARD} product=${Build.PRODUCT}"
+    }
+
     fun applyOnce(context: Context) {
         if (!isAllwinnerT8()) return
+        AppLog.i(diagnostics(context)) // binder + reflection: only T8s pay for it on the main thread
         val flags = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        applyBluetoothFix(context, flags)
         if (flags.getBoolean(KEY_APPLIED, false)) return
         try {
             val s = Settings(context)
@@ -37,6 +91,24 @@ object T8Profile {
             AppLog.i("T8Profile: applied (HW=${Build.HARDWARE} BOARD=${Build.BOARD})")
         } catch (e: Exception) {
             AppLog.w("T8Profile: not applied yet: ${e.message}")
+        }
+    }
+
+    /**
+     * TopWay-style units carry a vendor module for calls and a separate Android data radio that starts OFF
+     * (upstream issue #1241: Native AA works once that radio is enabled and the external-BT override is on).
+     * Applied even after onboarding: both switches only widen what Native AA may try.
+     */
+    private fun applyBluetoothFix(context: Context, flags: android.content.SharedPreferences) {
+        if (flags.getBoolean(KEY_BT_FIX, false)) return
+        try {
+            val s = Settings(context)
+            s.nativeAaEnableBluetooth = true
+            s.nativeAaIgnoreExternalBt = true
+            flags.edit().putBoolean(KEY_BT_FIX, true).apply()
+            AppLog.i("T8Profile: Bluetooth fix applied (enable Android radio, ignore external module)")
+        } catch (e: Exception) {
+            AppLog.w("T8Profile: Bluetooth fix not applied yet: ${e.message}")
         }
     }
 }
