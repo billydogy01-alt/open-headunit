@@ -122,8 +122,8 @@ object T8Profile {
             @Suppress("DEPRECATION")
             val bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter() ?: return
             val enabled = bt.isEnabled
-            val bonded = if (enabled) bt.bondedDevices.size else 0
-            if (enabled && bonded > 0 && markRadioProven(activity.applicationContext, flags)) {
+            val bonded = if (enabled) bt.bondedDevices.count { isPhone(it) } else 0
+            if (bonded > 0 && markRadioProven(activity.applicationContext, flags)) {
                 restartWireless(activity.applicationContext)
             }
             if (!shouldAskToPair(pairAskedThisProcess, flags.getBoolean(KEY_PAIRED_SEEN, false),
@@ -168,12 +168,11 @@ object T8Profile {
                 ) ?: return
                 // the broadcast is not protected: trust the radio, not the extra; and ignore headsets
                 val real = runCatching { device.bondState == android.bluetooth.BluetoothDevice.BOND_BONDED }.getOrDefault(false)
-                val major = runCatching { device.bluetoothClass?.majorDeviceClass }.getOrNull()
-                if (!real || (major != null && major != android.bluetooth.BluetoothClass.Device.Major.PHONE)) return
+                if (!real || !isPhone(device)) return
                 markRadioProven(app, flags)
                 runCatching { app.unregisterReceiver(this) }
                 AppLog.i("T8Profile: phone bonded with the Android radio, restarting wireless")
-                restartWireless(app)
+                restartWireless(app) // also arms a radio the dialog switched on after the 20 s start window
             }
         }
         androidx.core.content.ContextCompat.registerReceiver(
@@ -207,21 +206,39 @@ object T8Profile {
         }
     }
 
-    /** True the first time: the override is switched on and wireless needs a restart to pick it up. */
+    /** A device with no class is kept: some phones report none until their first connection. */
+    private fun isPhone(device: android.bluetooth.BluetoothDevice): Boolean =
+        runCatching { device.bluetoothClass?.majorDeviceClass }.getOrNull()
+            .let { it == null || it == android.bluetooth.BluetoothClass.Device.Major.PHONE }
+
+    /** True the first time: the override is switched on and wireless needs a re-arm to pick it up. */
     private fun markRadioProven(app: Context, flags: android.content.SharedPreferences): Boolean {
-        val first = !flags.getBoolean(KEY_RADIO_PROVEN, false)
-        flags.edit().putBoolean(KEY_PAIRED_SEEN, true).putBoolean(KEY_RADIO_PROVEN, true).apply()
-        if (first) runCatching { Settings(app).nativeAaIgnoreExternalBt = true }
-        return first
+        if (flags.getBoolean(KEY_RADIO_PROVEN, false)) return false
+        return try {
+            Settings(app).nativeAaIgnoreExternalBt = true // first, so a failed write is retried next time
+            flags.edit().putBoolean(KEY_PAIRED_SEEN, true).putBoolean(KEY_RADIO_PROVEN, true).apply()
+            AppLog.i("T8Profile: a phone paired with the Android radio, Native AA will use that radio")
+            true
+        } catch (e: Exception) {
+            AppLog.w("T8Profile: could not record the paired radio: ${e.message}")
+            false
+        }
     }
 
+    /**
+     * Re-arm the way a settings Save does, with a stop first: a running Native launcher keeps the route it was
+     * built with. Never during a session; the next arm picks the settings up then. Main thread (receiver, onResume).
+     */
     private fun restartWireless(app: Context) {
-        runCatching {
-            androidx.core.content.ContextCompat.startForegroundService(
-                app,
-                android.content.Intent(app, com.andrerinas.openheadunit.aap.AapService::class.java)
-                    .setAction(com.andrerinas.openheadunit.aap.AapService.ACTION_START_WIRELESS)
+        try {
+            if (com.andrerinas.openheadunit.App.provide(app).commManager.isConnected) return
+            val s = Settings(app)
+            com.andrerinas.openheadunit.aap.AapService.applyWirelessSettings(app, startWireless = false)
+            com.andrerinas.openheadunit.aap.AapService.applyWirelessSettings(
+                app, startWireless = s.wifiConnectionMode != WifiLauncherMode.MANUAL && s.showsWifi()
             )
-        }.onFailure { AppLog.w("T8Profile: could not restart wireless: ${it.message}") }
+        } catch (e: Exception) {
+            AppLog.w("T8Profile: could not restart wireless: ${e.message}")
+        }
     }
 }
