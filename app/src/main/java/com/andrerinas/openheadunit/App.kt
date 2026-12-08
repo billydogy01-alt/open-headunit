@@ -25,6 +25,7 @@ import com.andrerinas.openheadunit.ssl.ConscryptInitializer
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.AppThemeManager
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.utils.T8Profile
 import android.os.SystemClock
 import com.andrerinas.openheadunit.main.AppDrawerFragment
 import com.andrerinas.openheadunit.main.FloatingButtonManager
@@ -138,6 +139,7 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
     private fun initUnlockedOnce() {
         if (unlockedInitDone) return
         unlockedInitDone = true
+        T8Profile.applyOnce(this)
 
         // Root support
         component.suExecutor.register()
