@@ -102,6 +102,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
         vectorDrawables.useSupportLibrary = true
+        // T8 build: -PabiOnly=armeabi-v7a packs only the ABI a 32-bit Allwinner unit loads (about 13 MB lighter).
+        (project.findProperty("abiOnly") as String?)?.let { ndk { abiFilters += it.split(",") } }
 
         // Store available locales in BuildConfig for runtime access
         // This is scanned at build time from values-XX directories

@@ -10,6 +10,8 @@ object T8Profile {
     private const val PREFS = "t8_profile"
     private const val KEY_APPLIED = "applied-v1"
     private const val KEY_BT_FIX = "bt-fix-v1"
+    private const val KEY_BT_FIX_V2 = "bt-fix-v2"
+    private const val KEY_RADIO_PROVEN = "android-radio-proven"
     private const val KEY_PAIRED_SEEN = "paired-seen"
     private const val KEY_ASKED_BEFORE = "pair-asked-before"
     // sun8iw6 = A83T/T8 platform; sun8iw11 = R40/T3 boards sold as "T8"; astar / t8_p = vendor board names.
@@ -28,6 +30,8 @@ object T8Profile {
     private val PROPS = listOf(
         "ro.hardware", "ro.board.platform", "ro.product.board", "ro.build.type", "bt.goc.type",
         "persist.bt.goc.type", "ro.bt.chip", "persist.sys.bt.module", "ro.adb.secure", "service.adb.tcp.port",
+        // the markers ExternalBtPolicy routes on, and whether adb could run as root (eng build)
+        "rw.zlink.bt.type", "rw.zj.bt.type", "sys.fyt.bluetooth_type", "ro.secure", "ro.debuggable",
     )
 
     /** One log line answering "why does Native AA not reach the phone on this T8": BT radio, BT module, Wi-Fi Direct. */
@@ -119,7 +123,9 @@ object T8Profile {
             val bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter() ?: return
             val enabled = bt.isEnabled
             val bonded = if (enabled) bt.bondedDevices.size else 0
-            if (enabled && bonded > 0) flags.edit().putBoolean(KEY_PAIRED_SEEN, true).apply()
+            if (enabled && bonded > 0 && markRadioProven(activity.applicationContext, flags)) {
+                restartWireless(activity.applicationContext)
+            }
             if (!shouldAskToPair(pairAskedThisProcess, flags.getBoolean(KEY_PAIRED_SEEN, false),
                     flags.getBoolean(KEY_ASKED_BEFORE, false), enabled, bonded)) return
             pairAskedThisProcess = true
@@ -164,16 +170,10 @@ object T8Profile {
                 val real = runCatching { device.bondState == android.bluetooth.BluetoothDevice.BOND_BONDED }.getOrDefault(false)
                 val major = runCatching { device.bluetoothClass?.majorDeviceClass }.getOrNull()
                 if (!real || (major != null && major != android.bluetooth.BluetoothClass.Device.Major.PHONE)) return
-                flags.edit().putBoolean(KEY_PAIRED_SEEN, true).apply()
+                markRadioProven(app, flags)
                 runCatching { app.unregisterReceiver(this) }
                 AppLog.i("T8Profile: phone bonded with the Android radio, restarting wireless")
-                runCatching {
-                    androidx.core.content.ContextCompat.startForegroundService(
-                        app,
-                        android.content.Intent(app, com.andrerinas.openheadunit.aap.AapService::class.java)
-                            .setAction(com.andrerinas.openheadunit.aap.AapService.ACTION_START_WIRELESS)
-                    )
-                }.onFailure { AppLog.w("T8Profile: could not restart wireless: ${it.message}") }
+                restartWireless(app)
             }
         }
         androidx.core.content.ContextCompat.registerReceiver(
@@ -184,20 +184,44 @@ object T8Profile {
     }
 
     /**
-     * TopWay-style units carry a vendor module for calls and a separate Android data radio that starts OFF
-     * (upstream issue #1241: Native AA works once that radio is enabled and the external-BT override is on).
-     * Applied even after onboarding: both switches only widen what Native AA may try.
+     * Upstream #1242: switch the Android radio on when Native AA starts (it is OFF after the unit sleeps).
+     * The external-module override is no longer forced: it pre-empts the measured vendor routes (ZLink daemon,
+     * HCT, ZJ socket; #1082) and, on units whose Android radio puts nothing on the air (#1300, an Allwinner T3
+     * with this module), it left Native waiting forever instead of showing why. A phone that really pairs with
+     * the Android radio proves it transmits (#1241, TopWay TS9); only then is the override turned on.
+     * Applied even after onboarding: it only widens what Native AA may try.
      */
-    private fun applyBluetoothFix(context: Context, flags: android.content.SharedPreferences) {
-        if (flags.getBoolean(KEY_BT_FIX, false)) return
+    internal fun applyBluetoothFix(context: Context, flags: android.content.SharedPreferences) {
+        if (flags.getBoolean(KEY_BT_FIX_V2, false)) return
         try {
             val s = Settings(context)
             s.nativeAaEnableBluetooth = true
-            s.nativeAaIgnoreExternalBt = true
-            flags.edit().putBoolean(KEY_BT_FIX, true).apply()
-            AppLog.i("T8Profile: Bluetooth fix applied (enable Android radio, ignore external module)")
+            // v1 forced the override on every T8: take it back unless a pairing has proven the radio since.
+            if (flags.getBoolean(KEY_BT_FIX, false) && !flags.getBoolean(KEY_RADIO_PROVEN, false)) {
+                s.nativeAaIgnoreExternalBt = false
+            }
+            flags.edit().putBoolean(KEY_BT_FIX_V2, true).apply()
+            AppLog.i("T8Profile: Bluetooth fix v2 applied (Android radio on at start, vendor route measured)")
         } catch (e: Exception) {
             AppLog.w("T8Profile: Bluetooth fix not applied yet: ${e.message}")
         }
+    }
+
+    /** True the first time: the override is switched on and wireless needs a restart to pick it up. */
+    private fun markRadioProven(app: Context, flags: android.content.SharedPreferences): Boolean {
+        val first = !flags.getBoolean(KEY_RADIO_PROVEN, false)
+        flags.edit().putBoolean(KEY_PAIRED_SEEN, true).putBoolean(KEY_RADIO_PROVEN, true).apply()
+        if (first) runCatching { Settings(app).nativeAaIgnoreExternalBt = true }
+        return first
+    }
+
+    private fun restartWireless(app: Context) {
+        runCatching {
+            androidx.core.content.ContextCompat.startForegroundService(
+                app,
+                android.content.Intent(app, com.andrerinas.openheadunit.aap.AapService::class.java)
+                    .setAction(com.andrerinas.openheadunit.aap.AapService.ACTION_START_WIRELESS)
+            )
+        }.onFailure { AppLog.w("T8Profile: could not restart wireless: ${it.message}") }
     }
 }
