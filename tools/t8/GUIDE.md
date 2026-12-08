@@ -20,10 +20,16 @@ dit « Ce téléphone n'est plus compatible ».
 ## 2. Essai A — connexion automatique (mode Natif, Bluetooth + Wi-Fi)
 
 1. Sur le Pixel : **coupe le Partage de connexion**. Laisse le **Bluetooth** et le **Wi-Fi** allumés.
-2. Appaire le Pixel et l'autoradio en Bluetooth (si c'est déjà fait, ne touche à rien).
-3. Ouvre **Open Headunit** sur l'autoradio. Le profil T8 règle tout seul le mode **Wi-Fi > Natif**.
-   Vérifie dans **Paramètres > Mode sans fil** que **Natif** est bien choisi.
-4. Attends 2 minutes, appli ouverte. Si Android Auto s'affiche : c'est gagné, il se reconnectera seul à chaque démarrage.
+2. Ouvre **Open Headunit** sur l'autoradio. L'écran d'accueil s'affiche la première fois :
+   garde **Android Auto** et **Wi-Fi** cochés, **ne coche pas** « Self Mode », puis avance jusqu'au bout.
+   Le profil T8 a déjà tout réglé (mode **Natif**, Bluetooth, démarrage automatique).
+3. Une fenêtre Android demande d'**activer le Bluetooth et de rendre l'appareil visible** : touche **Autoriser**.
+   (C'est le Bluetooth « Android » de l'autoradio, différent de celui des appels.)
+4. Tout de suite, sur le Pixel : **Paramètres > Appareils connectés > Associer un nouvel appareil**.
+   Choisis le nom **qui n'est pas** celui que tu utilises déjà pour les appels (souvent « Topway », « T8 » ou « Android »).
+   Accepte le code sur les deux écrans. Tu as 5 minutes.
+5. Attends 2 minutes, appli ouverte. Si Android Auto s'affiche : c'est gagné, il se reconnectera seul à chaque démarrage.
+   Si la fenêtre de l'étape 3 ne vient pas ou si aucun nouveau nom n'apparaît, passe à la partie 3 ci-dessous.
 
 ## 3. Si l'essai A échoue : envoyer le journal
 

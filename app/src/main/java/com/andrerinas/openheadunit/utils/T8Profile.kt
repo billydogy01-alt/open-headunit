@@ -74,6 +74,7 @@ object T8Profile {
         AppLog.i(diagnostics(context)) // binder + reflection: only T8s pay for it on the main thread
         val flags = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         applyBluetoothFix(context, flags)
+        askToPairIfNoPhone(context)
         if (flags.getBoolean(KEY_APPLIED, false)) return
         try {
             val s = Settings(context)
@@ -99,6 +100,27 @@ object T8Profile {
      * (upstream issue #1241: Native AA works once that radio is enabled and the external-BT override is on).
      * Applied even after onboarding: both switches only widen what Native AA may try.
      */
+    /**
+     * TopWay settings pair the phone with the vendor call module, never with the Android radio Native AA
+     * listens on. With nothing bonded there, ask Android to switch that radio on and make it visible for
+     * 5 minutes (one "Allow" tap) so the phone can pair with it. Android 9 still allows this from onCreate.
+     */
+    private fun askToPairIfNoPhone(context: Context) {
+        try {
+            @Suppress("DEPRECATION")
+            val bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter() ?: return
+            if (bt.isEnabled && bt.bondedDevices.isNotEmpty()) return
+            context.startActivity(
+                android.content.Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
+                    .putExtra(android.bluetooth.BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            AppLog.i("T8Profile: no phone paired with the Android radio, asked to make it discoverable")
+        } catch (e: Exception) {
+            AppLog.w("T8Profile: could not ask for discoverable: ${e.message}")
+        }
+    }
+
     private fun applyBluetoothFix(context: Context, flags: android.content.SharedPreferences) {
         if (flags.getBoolean(KEY_BT_FIX, false)) return
         try {
