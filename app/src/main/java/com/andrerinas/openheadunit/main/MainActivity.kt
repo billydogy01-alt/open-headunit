@@ -1342,7 +1342,9 @@ class MainActivity : BaseActivity() {
         applyWindowBackground()
 
         checkSetupFlow()
-        if (Settings(this).onboardingVersion >= OnboardingActivity.CURRENT_ONBOARDING_VERSION) {
+        if (Settings(this).onboardingVersion >= OnboardingActivity.CURRENT_ONBOARDING_VERSION &&
+            !App.provide(this).commManager.isConnected
+        ) {
             com.andrerinas.openheadunit.utils.T8Profile.askToPairIfNoPhone(this)
         }
 

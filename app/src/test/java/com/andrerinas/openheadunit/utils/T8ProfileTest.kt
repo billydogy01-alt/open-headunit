@@ -27,6 +27,21 @@ class T8ProfileTest {
     }
 
     @Test
+    fun pairPromptOnlyWhenNoPhoneAndNeverNagsAfterPairing() {
+        // radio ON with nothing bonded: ask
+        assertTrue(T8Profile.shouldAskToPair(false, false, false, radioOn = true, bondedCount = 0))
+        // radio ON with a bond: never
+        assertFalse(T8Profile.shouldAskToPair(false, false, false, radioOn = true, bondedCount = 1))
+        // first start, radio OFF: ask once (the dialog turns it on)
+        assertTrue(T8Profile.shouldAskToPair(false, false, false, radioOn = false, bondedCount = 0))
+        // cold start after an earlier request, radio OFF hides bonds: do not nag
+        assertFalse(T8Profile.shouldAskToPair(false, false, askedBefore = true, radioOn = false, bondedCount = 0))
+        // already asked in this process, or a bond was seen once: never
+        assertFalse(T8Profile.shouldAskToPair(true, false, false, radioOn = true, bondedCount = 0))
+        assertFalse(T8Profile.shouldAskToPair(false, true, false, radioOn = true, bondedCount = 0))
+    }
+
+    @Test
     fun ignoresOtherDevices() {
         assertFalse(T8Profile.matches("qcom msm8953 sdm450 phone"))
         assertFalse(T8Profile.matches("sun50iw1 a64 tablet tablet"))

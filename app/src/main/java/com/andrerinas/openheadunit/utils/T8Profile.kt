@@ -11,6 +11,7 @@ object T8Profile {
     private const val KEY_APPLIED = "applied-v1"
     private const val KEY_BT_FIX = "bt-fix-v1"
     private const val KEY_PAIRED_SEEN = "paired-seen"
+    private const val KEY_ASKED_BEFORE = "pair-asked-before"
     // sun8iw6 = A83T/T8 platform; sun8iw11 = R40/T3 boards sold as "T8"; astar / t8_p = vendor board names.
     private val MARKERS = listOf("sun8iw6", "sun8iw11", "astar", "t8_p")
 
@@ -104,20 +105,23 @@ object T8Profile {
      * TopWay settings pair the phone with the vendor call module, never with the Android radio Native AA
      * listens on. Called from the main screen once onboarding is done: with no phone bonded to that radio
      * yet, ask Android to switch it on and make it visible for 5 minutes (one "Allow" tap). A radio that is
-     * OFF reports no bonds, so once a bond has been seen we never ask again; and at most once per process.
+     * OFF reports no bonds, so with the radio OFF we only ask if we never asked before; once a bond has been
+     * seen we never ask again; and at most once per process.
      */
     fun askToPairIfNoPhone(activity: android.app.Activity) {
-        if (pairAskedThisProcess || !isAllwinnerT8()) return
+        if (!isAllwinnerT8()) return
         val flags = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (flags.getBoolean(KEY_PAIRED_SEEN, false)) return
         try {
             @Suppress("DEPRECATION")
             val bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter() ?: return
-            if (bt.isEnabled && bt.bondedDevices.isNotEmpty()) {
-                flags.edit().putBoolean(KEY_PAIRED_SEEN, true).apply()
-                return
-            }
+            val enabled = bt.isEnabled
+            val bonded = if (enabled) bt.bondedDevices.size else 0
+            if (enabled && bonded > 0) flags.edit().putBoolean(KEY_PAIRED_SEEN, true).apply()
+            if (!shouldAskToPair(pairAskedThisProcess, flags.getBoolean(KEY_PAIRED_SEEN, false),
+                    flags.getBoolean(KEY_ASKED_BEFORE, false), enabled, bonded)) return
             pairAskedThisProcess = true
+            flags.edit().putBoolean(KEY_ASKED_BEFORE, true).apply()
+            watchForBond(activity.applicationContext, flags)
             activity.startActivity(
                 android.content.Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
                     .putExtra(android.bluetooth.BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300)
@@ -126,6 +130,46 @@ object T8Profile {
         } catch (e: Exception) {
             AppLog.w("T8Profile: could not ask for discoverable: ${e.message}")
         }
+    }
+
+    internal fun shouldAskToPair(
+        askedThisProcess: Boolean,
+        pairedSeen: Boolean,
+        askedBefore: Boolean,
+        radioOn: Boolean,
+        bondedCount: Int,
+    ): Boolean = when {
+        askedThisProcess || pairedSeen -> false
+        radioOn -> bondedCount == 0
+        else -> !askedBefore // OFF radio hides its bonds: a cold start after pairing must not nag
+    }
+
+    /**
+     * Native AA gives the radio 20 s to come ON at start and does not retry, so a radio switched on later by
+     * the discoverable dialog would sit unused. When the phone bonds, remember it and restart wireless.
+     */
+    private fun watchForBond(app: Context, flags: android.content.SharedPreferences) {
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: android.content.Intent) {
+                val state = intent.getIntExtra(android.bluetooth.BluetoothDevice.EXTRA_BOND_STATE, -1)
+                if (state != android.bluetooth.BluetoothDevice.BOND_BONDED) return
+                flags.edit().putBoolean(KEY_PAIRED_SEEN, true).apply()
+                runCatching { app.unregisterReceiver(this) }
+                AppLog.i("T8Profile: phone bonded with the Android radio, restarting wireless")
+                runCatching {
+                    androidx.core.content.ContextCompat.startForegroundService(
+                        app,
+                        android.content.Intent(app, com.andrerinas.openheadunit.aap.AapService::class.java)
+                            .setAction(com.andrerinas.openheadunit.aap.AapService.ACTION_START_WIRELESS)
+                    )
+                }.onFailure { AppLog.w("T8Profile: could not restart wireless: ${it.message}") }
+            }
+        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            app, receiver,
+            android.content.IntentFilter(android.bluetooth.BluetoothDevice.ACTION_BOND_STATE_CHANGED),
+            androidx.core.content.ContextCompat.RECEIVER_EXPORTED, // system broadcast
+        )
     }
 
     /**
