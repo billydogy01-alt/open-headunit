@@ -1,11 +1,11 @@
-# Android Auto sans fil sur l'autoradio T8 — guide pas à pas (v5)
+# Android Auto sans fil sur l'autoradio T8 — guide pas à pas (v6)
 
 Matériel : autoradio OCTOPUS-CORE T8 (Android 9, 2 Go) dans la DS3, téléphone Google Pixel 8a.
 Aucun câble : l'autoradio n'a pas de prise USB.
 
 ## L'essentiel en 30 secondes
 
-L'appli **Open Headunit** (version T8 v5, compilée et réglée pour cet autoradio) affiche l'Android Auto du Pixel
+L'appli **Open Headunit** (version T8 v6, compilée et réglée pour cet autoradio) affiche l'Android Auto du Pixel
 sur l'écran. Il y a deux façons de la relier au Pixel :
 
 - **A. Automatique** (Bluetooth puis Wi-Fi), comme ZLink : rien à faire à chaque trajet. Possible seulement si
@@ -22,17 +22,17 @@ ce qu'il faut pour que l'appli passe par ce module comme ZLink.
 L'icône « Android Auto » de l'autoradio est l'appli Google pour téléphones : **ne l'ouvre jamais**, c'est elle
 qui dit « Ce téléphone n'est plus compatible ».
 
-## 1. Installer la v5 (5 minutes, une seule fois)
+## 1. Installer la v6 (5 minutes, une seule fois)
 
 1. Sur le Pixel : active le **Partage de connexion** (point d'accès Wi-Fi).
 2. Sur l'autoradio : connecte le Wi-Fi au point d'accès du Pixel. S'il n'apparaît pas : le Wi-Fi de l'autoradio
    ne capte sans doute que le 2,4 GHz. Sur le Pixel, dans les réglages du point d'accès Wi-Fi, choisis
    **2,4 GHz** dans **Vitesse et compatibilité** (ou active **Étendre la compatibilité**).
 3. Sur l'autoradio, ouvre le navigateur et tape : `github.com/billydogy01-alt/open-headunit/releases/latest`
-4. Touche **OpenHeadunit-T8-v5.apk**, puis ouvre le fichier et touche **Installer**. Si Android demande
+4. Touche **OpenHeadunit-T8-v6.apk**, puis ouvre le fichier et touche **Installer**. Si Android demande
    d'autoriser les « sources inconnues », accepte pour le navigateur.
    Si Android répond « Application non installée » ou parle de conflit : désinstalle l'appli « Open Headunit »
-   ou « Headunit Revived » déjà présente (Paramètres > Applications), puis recommence. Les versions v3 et v4,
+   ou « Headunit Revived » déjà présente (Paramètres > Applications), puis recommence. Les versions v3 à v5,
    elles, sont mises à jour sans rien désinstaller.
 5. Sur le Pixel, coupe le Partage de connexion. Sur l'autoradio (Paramètres Android > Wi-Fi), **oublie** ce
    Wi-Fi : s'il s'y raccroche, l'essai A échoue.
@@ -92,7 +92,15 @@ ou passe à B2.
 2. **À chaque trajet**, sur le Pixel : active le **Partage de connexion** (en 2,4 GHz, voir partie 1), puis
    **Android Auto > ⋮ > Démarrer le serveur de l'unité principale**.
 
-## Pour l'assistant (Mac, facultatif)
+## Liaison Mac → autoradio (pour que Claude travaille dessus)
+
+1. Le Mac et l'autoradio sur le même Wi-Fi : le Partage de connexion du Pixel (en 2,4 GHz, voir partie 1).
+2. Ouvre Open Headunit : une fenêtre **« Liaison Mac (Claude) »** affiche une **adresse**, le port 8765 et un
+   **code** de 8 lettres. Donne l'adresse et le code à Claude. La fenêtre ne revient plus une fois la liaison
+   utilisée ; le code reste le même.
+3. Claude lance depuis le Mac : `tools/t8/t8.sh remote ADRESSE CODE diag` (ou `log`, `probe`, `sh 'commande'`).
+   L'appli répond seulement aux appareils du même Wi-Fi, avec le bon code, et bloque tout après 10 codes faux
+   (rouvrir l'appli débloque). Les commandes tournent avec les droits de l'appli, jamais en root.
 
 Si l'autoradio accepte adb par Wi-Fi (port 5555) : `tools/t8/t8.sh connect`, puis `diag`, `install`, `optimise`
 (`restore` remet les animations et l'appli Google « Android Auto » ; le reste est sans danger). Le Mac doit

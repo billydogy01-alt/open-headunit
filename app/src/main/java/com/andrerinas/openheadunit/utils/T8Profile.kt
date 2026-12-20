@@ -102,6 +102,7 @@ object T8Profile {
     fun applyOnce(context: Context) {
         if (!isAllwinnerT8()) return
         Thread { AppLog.i(diagnostics(context)) }.start() // binder + file checks: keep them off app start
+        T8Remote.start(context)
         val flags = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         applyBluetoothFix(context, flags)
         if (flags.getBoolean(KEY_APPLIED, false)) return

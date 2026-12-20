@@ -1346,6 +1346,9 @@ class MainActivity : BaseActivity() {
             !App.provide(this).commManager.isConnected
         ) {
             com.andrerinas.openheadunit.utils.T8Profile.askToPairIfNoPhone(this)
+            com.andrerinas.openheadunit.utils.T8Remote.bannerIfNeeded(this)?.let {
+                android.app.AlertDialog.Builder(this).setMessage(it).setPositiveButton(android.R.string.ok, null).show()
+            }
         }
 
         requestedOrientation = Settings(this).screenOrientation.androidOrientation
