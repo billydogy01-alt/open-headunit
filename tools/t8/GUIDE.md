@@ -94,13 +94,25 @@ ou passe à B2.
 
 ## Liaison Mac → autoradio (pour que Claude travaille dessus)
 
-1. Le Mac et l'autoradio sur le même Wi-Fi : le Partage de connexion du Pixel (en 2,4 GHz, voir partie 1).
-2. Ouvre Open Headunit : une fenêtre **« Liaison Mac (Claude) »** affiche une **adresse**, le port 8765 et un
-   **code** de 8 lettres. Donne l'adresse et le code à Claude. La fenêtre ne revient plus une fois la liaison
-   utilisée ; le code reste le même.
+1. **Pendant toute la séance**, rallume le **Partage de connexion** du Pixel (en 2,4 GHz, voir partie 1) et
+   connecte-y l'autoradio **et** le Mac.
+2. Ouvre Open Headunit et **laisse-la au premier plan** pendant que Claude travaille. Une fenêtre
+   **« Liaison Mac (Claude) »** affiche une **adresse** (par exemple `10.84.2.7`), le port 8765 et un **code**
+   comme `ABCD-EFGH`. Écris l'adresse et le code dans la conversation Claude. Si deux adresses s'affichent,
+   donne la première. Touche ensuite **OK** (la demande Bluetooth arrive après).
+   - Fenêtre ratée : ferme complètement l'appli et rouvre-la. Elle revient à chaque ouverture tant que la
+     liaison n'a jamais servi ; le code, lui, ne change pas.
+   - « pas encore de Wi-Fi » : connecte d'abord l'autoradio au partage de connexion, puis rouvre l'appli.
 3. Claude lance depuis le Mac : `tools/t8/t8.sh remote ADRESSE CODE diag` (ou `log`, `probe`, `sh 'commande'`).
-   L'appli répond seulement aux appareils du même Wi-Fi, avec le bon code, et bloque tout après 10 codes faux
-   (rouvrir l'appli débloque). Les commandes tournent avec les droits de l'appli, jamais en root.
+   La première fois, macOS peut demander d'autoriser l'accès au **Réseau local** pour l'appli Claude ou le
+   Terminal : accepte (Réglages Système > Confidentialité et sécurité > Réseau local).
+4. Si le Mac ne joint pas l'autoradio alors que les deux sont sur le partage du Pixel, le Pixel isole peut-être
+   ses appareils. Autre façon : active le **Point d'accès Wi-Fi de l'autoradio** (partie 4, B1), connecte-y le
+   Mac, puis rouvre l'appli : elle affiche la nouvelle adresse.
+
+Sécurité : l'appli répond seulement aux appareils du même Wi-Fi, avec le bon code, et bloque tout après
+10 codes faux (rouvrir l'appli débloque). Les commandes tournent avec les droits de l'appli, jamais en root.
+Pour couper la liaison après la séance : redémarre l'autoradio, ou arrête Open Headunit (Paramètres Android > Applications > Forcer l'arrêt).
 
 Si l'autoradio accepte adb par Wi-Fi (port 5555) : `tools/t8/t8.sh connect`, puis `diag`, `install`, `optimise`
 (`restore` remet les animations et l'appli Google « Android Auto » ; le reste est sans danger). Le Mac doit

@@ -74,6 +74,7 @@ import java.io.File
 class MainActivity : BaseActivity() {
 
     private var lastBackPressTime: Long = 0
+    private var t8RemoteDialog: androidx.appcompat.app.AlertDialog? = null
     var keyListener: KeyListener? = null
 
     private var isOrientationReceiverRegistered = false
@@ -1345,9 +1346,17 @@ class MainActivity : BaseActivity() {
         if (Settings(this).onboardingVersion >= OnboardingActivity.CURRENT_ONBOARDING_VERSION &&
             !App.provide(this).commManager.isConnected
         ) {
-            com.andrerinas.openheadunit.utils.T8Profile.askToPairIfNoPhone(this)
-            com.andrerinas.openheadunit.utils.T8Remote.bannerIfNeeded(this)?.let {
-                android.app.AlertDialog.Builder(this).setMessage(it).setPositiveButton(android.R.string.ok, null).show()
+            // T8: the Mac-link code first, the Bluetooth "make visible" request only after OK, so neither hides the other
+            val remote = com.andrerinas.openheadunit.utils.T8Remote.bannerIfNeeded(this)
+            if (remote == null) {
+                com.andrerinas.openheadunit.utils.T8Profile.askToPairIfNoPhone(this)
+            } else if (t8RemoteDialog?.isShowing != true) {
+                t8RemoteDialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.DarkAlertDialog)
+                    .setMessage(remote).setCancelable(false)
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        com.andrerinas.openheadunit.utils.T8Remote.bannerSeen()
+                        com.andrerinas.openheadunit.utils.T8Profile.askToPairIfNoPhone(this)
+                    }.show()
             }
         }
 
@@ -1636,6 +1645,8 @@ class MainActivity : BaseActivity() {
 
     override fun onPause() {
         super.onPause()
+        t8RemoteDialog?.dismiss() // not leaked; shown again on resume until OK
+        t8RemoteDialog = null
         runDeferredServiceStart()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setTurnScreenOn(false)
         if (isOrientationReceiverRegistered) {

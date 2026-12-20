@@ -7,6 +7,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.net.Inet4Address
+import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
@@ -33,6 +34,7 @@ object T8Remote {
     private var started = false
     @Volatile private var fails = 0
     @Volatile private var bannerShown = false
+    @Volatile private var bindError: String? = null
 
     internal class Request(val path: String, val params: Map<String, String>)
 
@@ -51,8 +53,18 @@ object T8Remote {
 
     private fun decode(s: String): String = try { URLDecoder.decode(s, "UTF-8") } catch (e: IllegalArgumentException) { s }
 
+    /** Case and dashes do not matter: the screen shows ABCD-EFGH. */
     internal fun codeMatches(given: String?, code: String): Boolean =
-        given != null && MessageDigest.isEqual(given.toByteArray(), code.toByteArray())
+        given != null && MessageDigest.isEqual(given.lowercase().replace("-", "").trim().toByteArray(), code.toByteArray())
+
+    internal fun displayCode(code: String): String = code.uppercase().chunked(4).joinToString("-")
+
+    /** Private LAN, loopback, or carrier-grade NAT 100.64/10, which some hotspots hand out. */
+    internal fun isLocal(addr: InetAddress): Boolean {
+        if (addr.isSiteLocalAddress || addr.isLoopbackAddress) return true
+        val b = addr.address
+        return b.size == 4 && (b[0].toInt() and 0xFF) == 100 && (b[1].toInt() and 0xC0) == 64
+    }
 
     internal fun newCode(random: SecureRandom = SecureRandom()): String =
         (1..8).map { ALPHABET[random.nextInt(ALPHABET.length)] }.joinToString("")
@@ -72,22 +84,35 @@ object T8Remote {
         Thread({ serve(app, code) }, "T8Remote").apply { isDaemon = true }.start()
     }
 
-    /** Text for the on-screen notice until the Mac has connected once; null after that. */
+    /**
+     * Text for the on-screen notice, at each app start until the Mac has connected once; null after that.
+     * Call [bannerSeen] when the user taps OK; a dialog lost before that comes back on the next resume.
+     */
     fun bannerIfNeeded(context: Context): String? {
         if (bannerShown || !T8Profile.isAllwinnerT8()) return null
         if (context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_USED, false)) return null
-        bannerShown = true
-        val ips = runCatching { localIps() }.getOrDefault(emptyList()).ifEmpty { listOf("(pas de Wi-Fi)") }
-        return "Liaison Mac (Claude) : adresse ${ips.joinToString(" ou ")}, port $PORT, code ${code(context)}"
+        val ips = runCatching { localIps() }.getOrDefault(emptyList())
+        val where = if (ips.isEmpty()) "pas encore de Wi-Fi : connecte l'autoradio au partage de connexion du Pixel, " +
+            "puis ferme et rouvre l'appli" else "adresse " + ips.joinToString(" ou ")
+        return "Liaison Mac (Claude)\n\n$where\nport $PORT\ncode ${displayCode(code(context))}" +
+            (bindError?.let { "\n\nAttention : la liaison n'a pas démarré ($it). Redémarre l'autoradio." } ?: "") +
+            "\n\nNote l'adresse et le code, puis donne-les à Claude. Cette fenêtre revient à chaque ouverture " +
+            "tant que la liaison n'a pas servi."
     }
 
+    /** OK was tapped: not again in this process. */
+    fun bannerSeen() { bannerShown = true }
+
+    /** Wi-Fi first (wlan0 is the hotspot lease), labelled, so the right address is obvious. */
     private fun localIps(): List<String> = NetworkInterface.getNetworkInterfaces().toList()
         .filter { it.isUp && !it.isLoopback }
-        .flatMap { it.inetAddresses.toList() }
-        .filterIsInstance<Inet4Address>().filter { it.isSiteLocalAddress }.map { it.hostAddress ?: "" }.filter { it.isNotEmpty() }
+        .sortedBy { if (it.name.startsWith("wlan")) 0 else 1 }
+        .flatMap { nif -> nif.inetAddresses.toList().filterIsInstance<Inet4Address>().filter { isLocal(it) }
+            .mapNotNull { a -> a.hostAddress?.let { if (nif.name.startsWith("wlan")) it else "$it (${nif.name})" } } }
 
     private fun serve(app: Context, code: String) {
         val server = try { ServerSocket(PORT) } catch (e: IOException) {
+            bindError = "port $PORT : ${e.message}"
             AppLog.w("T8Remote: port $PORT unavailable: ${e.message}"); return
         }
         AppLog.i("T8Remote: listening on port $PORT")
@@ -101,7 +126,7 @@ object T8Remote {
 
     private fun handle(app: Context, code: String, socket: Socket) {
         val peer = socket.inetAddress
-        if (peer == null || !(peer.isSiteLocalAddress || peer.isLoopbackAddress)) return // local Wi-Fi only
+        if (peer == null || !isLocal(peer)) return // local Wi-Fi only
         val line = readRequestLine(socket) ?: return
         val req = parse(line)
         val (status, body) = when {

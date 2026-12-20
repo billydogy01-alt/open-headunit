@@ -72,13 +72,16 @@ restore() {
 # Sans adb : la liaison intégrée à l'appli T8 (port 8765, code affiché sur l'autoradio).
 # ./t8.sh remote IP CODE diag|log|probe   ou   ./t8.sh remote IP CODE sh 'commande'
 remote() {
-  local ip="$1" code="$2" what="${3:-diag}"
+  local ip="${1:-}" code="${2:-}" what="${3:-diag}"
+  [ -z "$ip" ] || [ -z "$code" ] && { echo "Usage : $0 remote IP CODE diag|log|probe|sh 'commande'"; return 1; }
   shift 3 2>/dev/null || shift $#
-  if [ "$what" = sh ]; then
-    curl -sS --max-time 40 -G "http://$ip:8765/sh" --data-urlencode "code=$code" --data-urlencode "cmd=$*"
-  else
-    curl -sS --max-time 40 -G "http://$ip:8765/$what" --data-urlencode "code=$code"
-  fi
+  local data=(--data-urlencode "code=$code")
+  [ "$what" = sh ] && data+=(--data-urlencode "cmd=$*")
+  curl -sS --connect-timeout 5 --max-time 45 -w '\n[HTTP %{http_code}]\n' -G "http://$ip:8765/$what" "${data[@]}" || {
+    echo "Autoradio injoignable sur $ip:8765. Vérifie : même Wi-Fi que le Mac (ping $ip), Open Headunit ouverte au" >&2
+    echo "premier plan, et sur macOS l'accès « Réseau local » autorisé pour le terminal (Réglages > Confidentialité)." >&2
+    return 1
+  }
 }
 
 case "${1:-}" in
