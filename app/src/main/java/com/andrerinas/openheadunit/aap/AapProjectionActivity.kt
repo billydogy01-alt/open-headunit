@@ -1553,6 +1553,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         // Only ask MainUI for Android audio when Audio Sink is enabled; when audio stays on OEM
         // car Bluetooth, sending CLOSEMEDIA forces iDrive/NTG5.2 to switch away to AUX/radio.
         TsMainUiAudioChannel.restore(this, "projection resumed", settings.enableAudioSink)
+        com.andrerinas.openheadunit.utils.T8Profile.ensureMediaVolume(this)
         showAuxDisplay()
         // Show the one-time rename notice even here, on top of an active projection.
         RenameNotice.maybeShow(this, App.provide(this).settings)

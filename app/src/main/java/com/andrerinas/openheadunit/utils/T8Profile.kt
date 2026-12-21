@@ -108,6 +108,7 @@ object T8Profile {
         val flags = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         applyBluetoothFix(context, flags)
         applyServerProfile(context, flags)
+        ensureMediaVolume(context)
         if (flags.getBoolean(KEY_APPLIED, false)) return
         try {
             val s = Settings(context)
@@ -151,6 +152,29 @@ object T8Profile {
             AppLog.w("T8Profile: server profile not applied yet: ${e.message}")
         }
     }
+
+    /**
+     * Measured on a real T8 (21 Dec 2026): STREAM_MUSIC sat at 0/15, the car's knob only moves the amplifier,
+     * and the vendor sound page has no media slider, so every Android app (projection included) was silent.
+     * Raise it to half when it is at 0; the knob keeps setting the loudness. Called at app start and on each
+     * projection resume, in case the vendor firmware sets it back to 0.
+     */
+    fun ensureMediaVolume(context: Context) {
+        if (!isAllwinnerT8()) return
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager ?: return
+        val stream = android.media.AudioManager.STREAM_MUSIC
+        try {
+            val target = mediaVolumeTarget(am.getStreamVolume(stream), am.getStreamMaxVolume(stream)) ?: return
+            am.setStreamVolume(stream, target, 0)
+            AppLog.i("T8Profile: media volume was 0, set to $target, now ${am.getStreamVolume(stream)}")
+        } catch (e: Exception) { // runs from App.onCreate: a vendor AudioService throwing must not crash the app
+            AppLog.w("T8Profile: media volume could not be checked or raised:${e.message}")
+        }
+    }
+
+    /** Half of [max] when [current] is 0, else null (never touch a volume someone chose). */
+    internal fun mediaVolumeTarget(current: Int, max: Int): Int? =
+        if (current > 0 || max <= 0) null else (max + 1) / 2
 
     @Volatile private var pairAskedThisProcess = false
 

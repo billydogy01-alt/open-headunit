@@ -16,6 +16,13 @@ class T8ProfileTest {
     }
 
     @Test
+    fun raisesOnlyAMutedMediaVolume() {
+        assertEquals(8, T8Profile.mediaVolumeTarget(0, 15))
+        assertEquals(null, T8Profile.mediaVolumeTarget(3, 15))
+        assertEquals(null, T8Profile.mediaVolumeTarget(0, 0))
+    }
+
+    @Test
     fun describeListsOnlyPresentNodesAndMarksEmptyProps() {
         val line = T8Profile.describe(
             isT8 = true, btState = "no-adapter", btSecureAddress = null, wifiDirect = true,
