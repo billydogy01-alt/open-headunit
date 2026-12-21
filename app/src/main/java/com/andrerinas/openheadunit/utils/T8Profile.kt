@@ -158,19 +158,47 @@ object T8Profile {
      * and the vendor sound page has no media slider, so every Android app (projection included) was silent.
      * Raise it to half when it is at 0; the knob keeps setting the loudness. Called at app start and on each
      * projection resume, in case the vendor firmware sets it back to 0.
+     * The TW framework's AudioManager reports a music volume AudioService does not have (v8 saw no 0 and did
+     * nothing), so the assets/t8vol.dex helper (source tools/t8/T8Vol.java) asks AudioService directly,
+     * run by app_process as this app's uid. Off the main thread: a helper VM takes about a second to start.
      */
+    private val volumeLock = Any()
+
     fun ensureMediaVolume(context: Context) {
         if (!isAllwinnerT8()) return
-        val am = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager ?: return
-        val stream = android.media.AudioManager.STREAM_MUSIC
-        try {
-            val target = mediaVolumeTarget(am.getStreamVolume(stream), am.getStreamMaxVolume(stream)) ?: return
-            am.setStreamVolume(stream, target, 0)
-            AppLog.i("T8Profile: media volume was 0, set to $target, now ${am.getStreamVolume(stream)}")
-        } catch (e: Exception) { // runs from App.onCreate: a vendor AudioService throwing must not crash the app
-            AppLog.w("T8Profile: media volume could not be checked or raised:${e.message}")
-        }
+        val app = context.applicationContext
+        Thread {
+            synchronized(volumeLock) { // start and resume come within a second: one helper at a time, one dex write
+                try {
+                    val seen = runVolumeHelper(app)
+                    val (now, max) = parseMusicVolume(seen) ?: error("unexpected helper output: ${seen.take(300)}")
+                    val target = mediaVolumeTarget(now, max)
+                    if (target == null) {
+                        AppLog.i("T8Profile: media volume $now/$max")
+                    } else { // "now 0" again would mean the firmware resets it: next lead is the TW audio path (/dev/tw)
+                        val after = parseMusicVolume(runVolumeHelper(app, target.toString()))?.first
+                        val line = "T8Profile: media volume was 0, set to $target, now $after"
+                        if (after == null || after == 0) AppLog.w(line) else AppLog.i(line)
+                    }
+                } catch (e: Exception) { // a vendor AudioService or a missing app_process must not crash the app
+                    AppLog.w("T8Profile: media volume could not be checked or raised: ${e.message}")
+                }
+            }
+        }.start()
     }
+
+    private fun runVolumeHelper(app: Context, vararg args: String): String {
+        val dir = java.io.File(app.cacheDir, "t8vol").apply { mkdirs() }
+        val dex = java.io.File(dir, "t8vol.dex")
+        app.assets.open("t8vol.dex").use { input -> dex.outputStream().use { input.copyTo(it) } } // always the APK's copy
+        // ANDROID_DATA: the helper VM needs a writable data dir; the app's own cache is the only one it has
+        return T8Remote.shell("ANDROID_DATA='${dir.path}' CLASSPATH='${dex.path}' /system/bin/app_process / T8Vol " +
+            "${app.packageName} ${args.joinToString(" ")}")
+    }
+
+    /** "music 0/15" in the helper's output -> 0 to 15; null when it printed something else (an error). */
+    internal fun parseMusicVolume(out: String): Pair<Int, Int>? =
+        Regex("""^music (\d+)/(\d+)$""", RegexOption.MULTILINE).find(out)?.destructured?.let { (n, m) -> n.toInt() to m.toInt() }
 
     /** Half of [max] when [current] is 0, else null (never touch a volume someone chose). */
     internal fun mediaVolumeTarget(current: Int, max: Int): Int? =

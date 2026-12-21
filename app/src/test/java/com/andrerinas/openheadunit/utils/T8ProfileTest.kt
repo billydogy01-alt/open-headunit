@@ -23,6 +23,12 @@ class T8ProfileTest {
     }
 
     @Test
+    fun readsTheVolumeHelperOutput() {
+        assertEquals(0 to 15, T8Profile.parseMusicVolume("music 0/15\n\n[exit 0]\n"))
+        assertEquals(null, T8Profile.parseMusicVolume("java.lang.ClassNotFoundException: T8Vol\n[exit 1]\n"))
+    }
+
+    @Test
     fun describeListsOnlyPresentNodesAndMarksEmptyProps() {
         val line = T8Profile.describe(
             isT8 = true, btState = "no-adapter", btSecureAddress = null, wifiDirect = true,

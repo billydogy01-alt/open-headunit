@@ -214,7 +214,7 @@ object T8Remote {
         }
     }
 
-    private fun shell(cmd: String): String {
+    internal fun shell(cmd: String): String {
         val process = ProcessBuilder("sh", "-c", cmd).redirectErrorStream(true).start()
         runCatching { process.outputStream.close() } // no stdin: `cat` or `read` ends at once instead of at the timeout
         val out = ByteArrayOutputStream()
