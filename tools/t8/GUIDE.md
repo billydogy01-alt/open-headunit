@@ -28,8 +28,9 @@ qui dit « Ce téléphone n'est plus compatible ».
 2. Sur l'autoradio : connecte le Wi-Fi au point d'accès du Pixel. S'il n'apparaît pas : le Wi-Fi de l'autoradio
    ne capte sans doute que le 2,4 GHz. Sur le Pixel, dans les réglages du point d'accès Wi-Fi, choisis
    **2,4 GHz** dans **Vitesse et compatibilité** (ou active **Étendre la compatibilité**).
-3. Sur l'autoradio, ouvre le navigateur et tape : `github.com/billydogy01-alt/open-headunit/releases/latest`
-4. Touche **OpenHeadunit-T8-v6.apk**, puis ouvre le fichier et touche **Installer**. Si Android demande
+3. Avant la voiture, sur le Mac : mets `OpenHeadunit-T8-v6.apk` (dossier Téléchargements) dans ton Google Drive.
+   Sur l'autoradio, ouvre Google Drive (appli ou navigateur, connecté à ton compte) et touche le fichier.
+4. Télécharge-le, puis ouvre le fichier et touche **Installer**. Si Android demande
    d'autoriser les « sources inconnues », accepte pour le navigateur.
    Si Android répond « Application non installée » ou parle de conflit : désinstalle l'appli « Open Headunit »
    ou « Headunit Revived » déjà présente (Paramètres > Applications), puis recommence. Les versions v3 à v5,
@@ -109,6 +110,11 @@ ou passe à B2.
 4. Si le Mac ne joint pas l'autoradio alors que les deux sont sur le partage du Pixel, le Pixel isole peut-être
    ses appareils. Autre façon : active le **Point d'accès Wi-Fi de l'autoradio** (partie 4, B1), connecte-y le
    Mac, puis rouvre l'appli : elle affiche la nouvelle adresse.
+
+**Limite connue (constatée par l'utilisateur) :** le Pixel ne peut pas être connecté à l'autoradio en **Wi-Fi et en
+Bluetooth en même temps**. Pendant la liaison Mac (Wi-Fi), l'appairage Bluetooth n'est donc pas disponible : on
+fait le diagnostic d'abord, puis on coupe le Wi-Fi pour tester le Bluetooth. Le Mac, lui, doit rester sur un
+réseau avec Internet pour que Claude puisse travailler.
 
 Sécurité : l'appli répond seulement aux appareils du même Wi-Fi, avec le bon code, et bloque tout après
 10 codes faux (rouvrir l'appli débloque). Les commandes tournent avec les droits de l'appli, jamais en root.

@@ -2,6 +2,9 @@ package com.andrerinas.openheadunit.utils
 
 import android.app.Application
 import android.content.Context
+import com.andrerinas.openheadunit.connection.wifi.HeadunitServerNetwork
+import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,5 +40,24 @@ class T8ProfileBluetoothTest {
         Settings(ctx).nativeAaIgnoreExternalBt = true
         T8Profile.applyBluetoothFix(ctx, flags)
         assertTrue(Settings(ctx).nativeAaIgnoreExternalBt)
+    }
+
+    @Test
+    fun serverProfileSwitchesToHeadunitServerOnThePhoneHotspotAfterTheBluetoothFix() {
+        T8Profile.applyBluetoothFix(ctx, flags) // same order as applyOnce: the server profile overrides the radio-on fix
+        T8Profile.applyServerProfile(ctx, flags)
+        val s = Settings(ctx)
+        assertEquals(WifiLauncherMode.AUTO, s.wifiConnectionMode)
+        assertEquals(HeadunitServerNetwork.PHONE_HOTSPOT, s.headunitServerNetwork)
+        assertTrue(s.headunitServerAutoWifiScan)
+        assertFalse(s.nativeAaEnableBluetooth)
+    }
+
+    @Test
+    fun serverProfileRunsOnceSoALaterUserChoiceStays() {
+        T8Profile.applyServerProfile(ctx, flags)
+        Settings(ctx).wifiConnectionMode = WifiLauncherMode.NATIVE
+        T8Profile.applyServerProfile(ctx, flags)
+        assertEquals(WifiLauncherMode.NATIVE, Settings(ctx).wifiConnectionMode)
     }
 }

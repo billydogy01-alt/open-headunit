@@ -2,6 +2,7 @@ package com.andrerinas.openheadunit.utils
 
 import android.content.Context
 import android.os.Build
+import com.andrerinas.openheadunit.connection.wifi.HeadunitServerNetwork
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
 import java.util.Locale
 
@@ -11,6 +12,7 @@ object T8Profile {
     private const val KEY_APPLIED = "applied-v1"
     private const val KEY_BT_FIX = "bt-fix-v1"
     private const val KEY_BT_FIX_V2 = "bt-fix-v2"
+    private const val KEY_SERVER_V1 = "server-v1"
     private const val KEY_RADIO_PROVEN = "android-radio-proven"
     private const val KEY_PAIRED_SEEN = "paired-seen"
     private const val KEY_ASKED_BEFORE = "pair-asked-before"
@@ -105,12 +107,13 @@ object T8Profile {
         T8Remote.start(context)
         val flags = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         applyBluetoothFix(context, flags)
+        applyServerProfile(context, flags)
         if (flags.getBoolean(KEY_APPLIED, false)) return
         try {
             val s = Settings(context)
             if (s.onboardingVersion > 0) return // user already set things up: never override
             s.connectionModes = setOf(Settings.ConnectionMode.WIFI)
-            s.wifiConnectionMode = WifiLauncherMode.NATIVE
+            s.wifiConnectionMode = WifiLauncherMode.AUTO // see applyServerProfile: Native cannot work on a T8
             s.autoStartOnBoot = true
             s.autoStartOnScreenOn = true
             s.autoConnectLastSession = true
@@ -128,6 +131,27 @@ object T8Profile {
         }
     }
 
+    /**
+     * Measured on a real T8 (21 Dec 2026): Android's Bluetooth is a hollow shell (RFCOMM listen fails with -1),
+     * so Native AA can never answer the phone, and turning that radio on only made the Wi-Fi drop. Headunit
+     * Server over the phone's hotspot needs no Bluetooth: one tap on the phone per trip. Applied once, even
+     * after onboarding, because the Native default it replaces cannot work on this hardware.
+     */
+    internal fun applyServerProfile(context: Context, flags: android.content.SharedPreferences) {
+        if (flags.getBoolean(KEY_SERVER_V1, false)) return
+        try {
+            val s = Settings(context)
+            s.wifiConnectionMode = WifiLauncherMode.AUTO
+            s.headunitServerNetwork = HeadunitServerNetwork.PHONE_HOTSPOT
+            s.headunitServerAutoWifiScan = true
+            s.nativeAaEnableBluetooth = false
+            flags.edit().putBoolean(KEY_SERVER_V1, true).apply()
+            AppLog.i("T8Profile: server profile v1 applied (Headunit Server on the phone's hotspot, no Android Bluetooth)")
+        } catch (e: Exception) {
+            AppLog.w("T8Profile: server profile not applied yet: ${e.message}")
+        }
+    }
+
     @Volatile private var pairAskedThisProcess = false
 
     /**
@@ -139,6 +163,8 @@ object T8Profile {
      */
     fun askToPairIfNoPhone(activity: android.app.Activity) {
         if (!isAllwinnerT8()) return
+        // Only Native AA pairs through the Android radio; switching it on elsewhere just drops the Wi-Fi.
+        if (Settings(activity).wifiConnectionMode != WifiLauncherMode.NATIVE) return
         val flags = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         try {
             @Suppress("DEPRECATION")

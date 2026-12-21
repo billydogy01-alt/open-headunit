@@ -148,6 +148,23 @@ object T8Remote {
             "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray(Charsets.UTF_8))
         out.write(bytes)
         out.flush()
+        drainAndClose(socket)
+    }
+
+    /** Closing with unread input makes TCP send a reset that wipes the reply: finish our side, read the rest (1 s max). */
+    private fun drainAndClose(socket: Socket) {
+        runCatching {
+            socket.shutdownOutput()
+            val end = System.currentTimeMillis() + 1_000
+            val buf = ByteArray(1024)
+            val input = socket.getInputStream()
+            while (true) {
+                val left = end - System.currentTimeMillis()
+                if (left <= 0) break
+                socket.soTimeout = left.toInt()
+                if (input.read(buf) < 0) break
+            }
+        }
     }
 
     /** First line, at most 2 KB and 3 s in total: a client that trickles bytes cannot hold the server. */
