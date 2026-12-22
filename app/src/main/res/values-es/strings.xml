@@ -778,6 +778,8 @@
     <string name="headunit_server_network_unit">Zona de la unidad</string>
     <string name="headunit_server_network_shared">Wi-Fi común</string>
     <string name="headunit_server_network_help">Qué Wi-Fi comparten el teléfono y esta unidad. Zona del teléfono: esta unidad se une a la zona Wi-Fi del teléfono. Hasta entonces, la búsqueda del teléfono espera, y Conectar por Wi-Fi busca primero la zona Wi-Fi. Zona de la unidad: el teléfono se une al punto de acceso de esta unidad. Wi-Fi común: ambos están en el mismo router y nada cambia.</string>
+    <string name="connect_on_wifi_join">Conectar en cuanto haya Wi-Fi</string>
+    <string name="connect_on_wifi_join_summary">Abre Android Auto sin tocar nada cuando llega la red del teléfono.</string>
     <string name="headunit_server_auto_wifi_scan">Buscar la zona Wi-Fi automáticamente</string>
     <string name="headunit_server_auto_wifi_scan_summary">Mientras se muestra el inicio y no hay Wi-Fi conectado.</string>
     <string name="headunit_server_auto_wifi_scan_help">Mientras se muestra la pantalla de inicio y esta unidad no está en ninguna red Wi-Fi, pide a Android una búsqueda de Wi-Fi: enseguida, cada 35 segundos durante dos minutos y luego una vez por minuto. Así la unidad se une antes a la zona Wi-Fi del teléfono. Android permite cuatro búsquedas en dos minutos y ninguna en segundo plano.</string>

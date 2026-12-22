@@ -2,9 +2,12 @@ package com.andrerinas.openheadunit.utils
 
 import android.content.Context
 import android.os.Build
+import com.andrerinas.openheadunit.connection.UnresponsivePeerPolicy
 import com.andrerinas.openheadunit.connection.wifi.HeadunitServerNetwork
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotBandPreference
 import java.util.Locale
+import kotlin.concurrent.thread
 
 /** One-time defaults for Allwinner T8 car radios: wireless AA, autostart, auto-reconnect, H.264. */
 object T8Profile {
@@ -13,6 +16,9 @@ object T8Profile {
     private const val KEY_BT_FIX = "bt-fix-v1"
     private const val KEY_BT_FIX_V2 = "bt-fix-v2"
     private const val KEY_SERVER_V1 = "server-v1"
+    private const val KEY_SURFACE_V1 = "surface-v1"
+    private const val KEY_FOCUS_V1 = "focus-v1"
+    private const val KEY_UNIT_HOTSPOT_V1 = "unit-hotspot-v1"
     private const val KEY_RADIO_PROVEN = "android-radio-proven"
     private const val KEY_PAIRED_SEEN = "paired-seen"
     private const val KEY_ASKED_BEFORE = "pair-asked-before"
@@ -108,6 +114,9 @@ object T8Profile {
         val flags = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         applyBluetoothFix(context, flags)
         applyServerProfile(context, flags)
+        applyUnitHotspot(context, flags)
+        applySurfaceView(context, flags)
+        applyStaticFocus(context, flags)
         ensureMediaVolume(context)
         if (flags.getBoolean(KEY_APPLIED, false)) return
         try {
@@ -152,6 +161,93 @@ object T8Profile {
             AppLog.w("T8Profile: server profile not applied yet: ${e.message}")
         }
     }
+
+    /**
+     * Measured on a real T8 (21 Dec 2026): the decoder rendered 28-29 fps while TextureView showed 25-26.
+     * SurfaceView hands frames straight to the display, without that extra GPU copy. The next session shows the
+     * app's own "is the picture right?" bar, whose Switch button goes to another renderer. Applied once.
+     */
+    internal fun applySurfaceView(context: Context, flags: android.content.SharedPreferences) {
+        if (flags.getBoolean(KEY_SURFACE_V1, false)) return
+        try {
+            val s = Settings(context)
+            if (s.onboardingVersion == 0) return // the setup wizard would overwrite it: next start, once it is done
+            if (s.viewMode == Settings.ViewMode.TEXTURE) { // the default; GLES was somebody's choice
+                s.viewMode = Settings.ViewMode.SURFACE
+                s.pendingRendererConfirm = true
+                AppLog.i("T8Profile: projection moved from TextureView to SurfaceView")
+            }
+            flags.edit().putBoolean(KEY_SURFACE_V1, true).apply()
+        } catch (e: Exception) {
+            AppLog.w("T8Profile: SurfaceView not applied yet: ${e.message}")
+        }
+    }
+
+    /**
+     * Measured on a real T8 (22 Dec 2026): the vendor's com.tw.service answers a transient audio focus loss by muting
+     * STREAM_MUSIC, so every start of the music silenced it. It does not mute on a permanent loss, which is what
+     * static focus asks for, once per session. Applied once: switching it off in the settings afterwards sticks.
+     */
+    internal fun applyStaticFocus(context: Context, flags: android.content.SharedPreferences) {
+        if (flags.getBoolean(KEY_FOCUS_V1, false)) return
+        try {
+            Settings(context).staticAudioFocus = true
+            flags.edit().putBoolean(KEY_FOCUS_V1, true).apply()
+            AppLog.i("T8Profile: static audio focus on, the vendor service mutes the music on a transient one")
+        } catch (e: Exception) {
+            AppLog.w("T8Profile: static audio focus not applied yet: ${e.message}")
+        }
+    }
+
+    /**
+     * The driver's choice (22 Dec 2026): the radio hosts the network and the phone joins it by itself, locked and in a
+     * pocket, with no hotspot to light on the phone. The T8 has no 5 GHz, so that band is not even asked for.
+     * Applied once: a later choice in the settings sticks.
+     */
+    internal fun applyUnitHotspot(context: Context, flags: android.content.SharedPreferences) {
+        if (flags.getBoolean(KEY_UNIT_HOTSPOT_V1, false)) return
+        try {
+            val s = Settings(context)
+            s.headunitServerNetwork = HeadunitServerNetwork.UNIT_HOTSPOT
+            s.autoEnableHotspot = true
+            s.hotspotBand = HotspotBandPreference.FORCE_2_4GHZ.ordinal
+            flags.edit().putBoolean(KEY_UNIT_HOTSPOT_V1, true).apply()
+            AppLog.i("T8Profile: the radio hosts the WiFi the phone joins")
+        } catch (e: Exception) {
+            AppLog.w("T8Profile: unit hotspot not applied yet: ${e.message}")
+        }
+    }
+
+    /**
+     * Asks for the access point as the process starts, 3 s before the wireless stack is up (measured): the phone only
+     * looks for it every so often, so each second counts at ignition. WifiLauncherAuto checks on it afterwards.
+     */
+    fun lightUnitHotspotEarly(context: Context) {
+        if (!isAllwinnerT8()) return
+        // setHotspotEnabled blocks for seconds; the catch keeps a failure here from crashing the app at every boot
+        thread(name = "early-hotspot") {
+            try {
+                val s = Settings(context)
+                // The same refusals as the wireless stack's own start, the boot-loop pause included.
+                if (Settings.isWirelessPausedByBootLoop(context) || !s.showsWifi() ||
+                    s.wifiConnectionMode != WifiLauncherMode.AUTO) return@thread
+                if (HeadunitServerNetwork.startsUnitHotspot(
+                        s.headunitServerNetwork, s.autoEnableHotspot, sessionUp = false, hotspotUp = HotspotManager.isApUp(context))
+                ) HotspotManager.setHotspotEnabled(context, true)
+            } catch (e: Exception) {
+                AppLog.w("T8Profile: early access point failed: ${e.message}")
+            }
+        }
+    }
+
+    private const val FAST_RESCAN_MS = 3_000L
+
+    /**
+     * On a T8 the driver starts the phone's server by hand, often just after a sweep: look again after 3 s, not 10.
+     * Only while nothing has gone silent: retrying a wedged server faster strands more sockets on the phone.
+     */
+    fun rescanDelayMs(silentFailures: Int, t8: Boolean = isAllwinnerT8()): Long =
+        if (t8 && silentFailures == 0) FAST_RESCAN_MS else UnresponsivePeerPolicy.rescanDelayMs(silentFailures)
 
     /**
      * Measured on a real T8 (21 Dec 2026): STREAM_MUSIC sat at 0/15, the car's knob only moves the amplifier,

@@ -836,6 +836,8 @@ Open Headunit предоставляется «как есть» без каки
     <string name="headunit_server_network_unit">Точка устройства</string>
     <string name="headunit_server_network_shared">Общий Wi‑Fi</string>
     <string name="headunit_server_network_help">Какой Wi‑Fi общий у телефона и этого устройства. Точка телефона: устройство подключается к точке доступа телефона. До этого поиск телефона ждёт, а «Подключить по Wi‑Fi» сначала ищет точку доступа. Точка устройства: телефон подключается к точке доступа этого устройства. Общий Wi‑Fi: оба в одном роутере, ничего не меняется.</string>
+    <string name="connect_on_wifi_join">Подключаться сразу при появлении Wi‑Fi</string>
+    <string name="connect_on_wifi_join_summary">Открывает Android Auto без нажатия, когда появляется сеть телефона.</string>
     <string name="headunit_server_auto_wifi_scan">Искать точку доступа автоматически</string>
     <string name="headunit_server_auto_wifi_scan_summary">Пока открыт главный экран и Wi‑Fi не подключён.</string>
     <string name="headunit_server_auto_wifi_scan_help">Пока открыт главный экран и устройство не подключено ни к одной сети Wi‑Fi, оно просит Android выполнить поиск Wi‑Fi: сразу, каждые 35 секунд в течение двух минут, затем раз в минуту. Так устройство раньше подключается к точке доступа телефона. Android разрешает четыре поиска за две минуты и ни одного в фоне.</string>

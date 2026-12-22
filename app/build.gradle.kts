@@ -44,7 +44,10 @@ android {
     }?.map { dir ->
         // Extract locale code from directory name (e.g., "values-es" -> "es", "values-pt-rBR" -> "pt-rBR")
         dir.name.removePrefix("values-")
-    }?.sorted() ?: emptyList()
+    }?.sorted()
+        // T8 build: -PlocalesOnly=fr packs that translation plus the default English (about 6 MB lighter).
+        ?.filter { (project.findProperty("localesOnly") as String?)?.split(",")?.contains(it) ?: true }
+        ?: emptyList()
 
     println("Detected available locales: $availableLocales")
 
@@ -104,6 +107,10 @@ android {
         vectorDrawables.useSupportLibrary = true
         // T8 build: -PabiOnly=armeabi-v7a packs only the ABI a 32-bit Allwinner unit loads (about 13 MB lighter).
         (project.findProperty("abiOnly") as String?)?.let { ndk { abiFilters += it.split(",") } }
+        (project.findProperty("localesOnly") as String?)?.let { resourceConfigurations += it.split(",") + "en" }
+        // T8 build: every T8 release keeps one version code, so the previous one can be put back over it.
+        (project.findProperty("t8VersionCode") as String?)?.let { versionCode = it.toInt() }
+        (project.findProperty("t8Version") as String?)?.let { versionNameSuffix = "-t8-$it" }
 
         // Store available locales in BuildConfig for runtime access
         // This is scanned at build time from values-XX directories
@@ -211,6 +218,7 @@ android {
             excludes += "META-INF/notice.txt"
             excludes += "META-INF/ASL2.0"
             excludes += "META-INF/*.kotlin_module"
+            excludes += "org/bouncycastle/pqc/**" // 1.2 MB of post-quantum tables, no code here uses them
         }
     }
 

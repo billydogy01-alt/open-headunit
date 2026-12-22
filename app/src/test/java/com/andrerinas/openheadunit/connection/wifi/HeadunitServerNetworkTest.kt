@@ -52,4 +52,36 @@ class HeadunitServerNetworkTest {
             }
         }
     }
+
+    @Test
+    fun `this unit's access point is started only when chosen, off, and with no session to cut`() {
+        assertTrue(HeadunitServerNetwork.startsUnitHotspot(UNIT_HOTSPOT, true, sessionUp = false, hotspotUp = false))
+        assertFalse(HeadunitServerNetwork.startsUnitHotspot(UNIT_HOTSPOT, false, sessionUp = false, hotspotUp = false))
+        assertFalse(HeadunitServerNetwork.startsUnitHotspot(UNIT_HOTSPOT, true, sessionUp = true, hotspotUp = false))
+        assertFalse(HeadunitServerNetwork.startsUnitHotspot(UNIT_HOTSPOT, true, sessionUp = false, hotspotUp = true))
+        assertFalse(HeadunitServerNetwork.startsUnitHotspot(PHONE_HOTSPOT, true, sessionUp = false, hotspotUp = false))
+        assertFalse(HeadunitServerNetwork.startsUnitHotspot(SHARED, true, sessionUp = false, hotspotUp = false))
+    }
+
+    @Test
+    fun `WiFi that took over from the access point is the driver's until they switch it off`() {
+        assertTrue("just switched on", wifiIsDrivers(already = false, hotspotWasUp = true))
+        assertTrue("still on at the next checks", wifiIsDrivers(already = true, hotspotWasUp = false))
+        assertFalse("switched off again", wifiIsDrivers(wifiOn = false, already = true, hotspotWasUp = false))
+        assertFalse("access point back on", wifiIsDrivers(hotspotUp = true, already = true, hotspotWasUp = true))
+    }
+
+    @Test
+    fun `an access point that went out by itself is not the driver's doing`() {
+        assertFalse(wifiIsDrivers(wifiOn = false, already = false, hotspotWasUp = true))
+    }
+
+    @Test
+    fun `WiFi put back on after a failed start, or on since boot, is not the driver's doing`() {
+        assertFalse(wifiIsDrivers(already = false, hotspotWasUp = false))
+    }
+
+    private fun wifiIsDrivers(
+        wifiOn: Boolean = true, hotspotUp: Boolean = false, already: Boolean, hotspotWasUp: Boolean,
+    ) = HeadunitServerNetwork.wifiIsDrivers(wifiOn, hotspotUp, already, hotspotWasUp)
 }

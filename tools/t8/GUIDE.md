@@ -111,6 +111,11 @@ ou passe à B2.
    ses appareils. Autre façon : active le **Point d'accès Wi-Fi de l'autoradio** (partie 4, B1), connecte-y le
    Mac, puis rouvre l'appli : elle affiche la nouvelle adresse.
 
+**Mise à jour sans Google Drive :** `tools/t8/t8.sh update ADRESSE CODE fichier.apk` envoie l'APK dans **Download** sur
+l'autoradio et vérifie qu'elle est intacte. À partir de la v12, l'écran d'installation s'ouvre seul : touche
+**Installer** (la première fois, Android demande d'autoriser Open Headunit à installer des applis). Avant la v12 :
+ouvre l'explorateur de fichiers de l'autoradio, dossier Download, et touche l'APK.
+
 **Limite connue (constatée par l'utilisateur) :** le Pixel ne peut pas être connecté à l'autoradio en **Wi-Fi et en
 Bluetooth en même temps**. Pendant la liaison Mac (Wi-Fi), l'appairage Bluetooth n'est donc pas disponible : on
 fait le diagnostic d'abord, puis on coupe le Wi-Fi pour tester le Bluetooth. Le Mac, lui, doit rester sur un

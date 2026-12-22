@@ -1750,6 +1750,10 @@ class AapService : Service() {
                             )
                             projectingSinceMs = 0L
                             onDisconnected(state)
+                        } else if (connectsOnWifiJoin() && !selfLauncherManager.isActive && !state.isSettingsRestart) {
+                            // The first dial of a boot, usually made before the WiFi is up. Discovery stood
+                            // down for it, and there is no session to clean up, so only the retry is owed.
+                            scheduleReconnectIfNeeded(state)
                         }
                     }
                     else -> {}
@@ -3232,6 +3236,10 @@ class AapService : Service() {
         serviceScope.launch(Dispatchers.IO) { manager.start() }
     }
 
+    /** The setting is only shown, and so only applies, on the Headunit Server (Auto) route. */
+    private fun connectsOnWifiJoin(): Boolean =
+        wifiLauncherManager.activeMode == WifiLauncherMode.AUTO && App.provide(this).settings.connectOnWifiJoin
+
     private fun onWifiJoinDetected(source: String, isConnected: Boolean) {
         // First, before the debounce below: a rejoin inside an unrelated event's window must not be dropped.
         if (isConnected) {
@@ -3272,8 +3280,12 @@ class AapService : Service() {
                     rescanWithoutWaiting = true
                     AppLog.i("NetworkMonitor: a scan was already in flight; the next one will not wait")
                 }
-                // No discovery loop on this route at all, so there is nothing to hurry.
-                null -> AppLog.d("NetworkMonitor: no discovery loop to kick")
+                // Either this route has no discovery, so there is nothing to hurry, or its loop stood
+                // down for a dial that failed and never started.
+                null -> if (connectsOnWifiJoin()) {
+                    AppLog.i("NetworkMonitor: WiFi joined with no discovery loop; starting it")
+                    wifiLauncherManager.startDiscovery()
+                }
                 true -> {}
             }
         }

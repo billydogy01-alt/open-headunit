@@ -36,5 +36,21 @@ enum class HeadunitServerNetwork(val id: Int) {
          */
         fun sweepWaitsForWifi(mode: WifiLauncherMode, network: HeadunitServerNetwork, wifiJoined: Boolean): Boolean =
             mode == WifiLauncherMode.AUTO && network == PHONE_HOTSPOT && !wifiJoined
+
+        /**
+         * Whether to switch this unit's access point on now. Never under a session, live or connecting: it may
+         * be running over a WiFi network, which starting an access point would cut.
+         */
+        fun startsUnitHotspot(
+            network: HeadunitServerNetwork, autoEnableHotspot: Boolean, sessionUp: Boolean, hotspotUp: Boolean,
+        ): Boolean = network == UNIT_HOTSPOT && autoEnableHotspot && !sessionUp && !hotspotUp
+
+        /**
+         * Whether the driver switched this unit's WiFi on, so the access point stays off until they switch it off.
+         * Only WiFi that took over from a running access point counts: [com.andrerinas.openheadunit.utils.HotspotManager]
+         * puts WiFi back on by itself after a failed start.
+         */
+        fun wifiIsDrivers(wifiOn: Boolean, hotspotUp: Boolean, already: Boolean, hotspotWasUp: Boolean): Boolean =
+            wifiOn && !hotspotUp && (already || hotspotWasUp)
     }
 }

@@ -777,6 +777,8 @@
     <string name="headunit_server_network_unit">本機熱點</string>
     <string name="headunit_server_network_shared">共用 Wi-Fi</string>
     <string name="headunit_server_network_help">手機和本機共用哪個 Wi-Fi。手機熱點：本機連上手機的熱點。連上之前，尋找手機會先等待，「透過 WiFi 連線」會先掃描熱點。本機熱點：手機連上本機的存取點。共用 Wi-Fi：兩者在同一台路由器上，一切照舊。</string>
+    <string name="connect_on_wifi_join">連上 Wi-Fi 後立即連線</string>
+    <string name="connect_on_wifi_join_summary">手機網路出現時，無需點按即可開啟 Android Auto。</string>
     <string name="headunit_server_auto_wifi_scan">自動掃描熱點</string>
     <string name="headunit_server_auto_wifi_scan_summary">主畫面顯示中且未連上 Wi-Fi 時。</string>
     <string name="headunit_server_auto_wifi_scan_help">主畫面顯示中且本機未連上任何 Wi-Fi 網路時，會請 Android 掃描 Wi-Fi：立即一次，兩分鐘內每 35 秒一次，之後每分鐘一次。這樣本機能更快連上手機熱點。Android 允許兩分鐘內掃描四次，背景執行時不允許掃描。</string>

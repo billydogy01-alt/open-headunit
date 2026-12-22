@@ -1396,6 +1396,8 @@
     <string name="headunit_server_network_unit">ฮอตสปอตเครื่อง</string>
     <string name="headunit_server_network_shared">Wi-Fi ร่วมกัน</string>
     <string name="headunit_server_network_help">Wi-Fi ที่โทรศัพท์และเครื่องนี้ใช้ร่วมกัน ฮอตสปอตโทรศัพท์: เครื่องนี้เชื่อมต่อกับฮอตสปอตของโทรศัพท์ ระหว่างนั้นการค้นหาโทรศัพท์จะรอ และ เชื่อมต่อผ่าน Wi-Fi จะสแกนหาฮอตสปอตก่อน ฮอตสปอตเครื่อง: โทรศัพท์เชื่อมต่อกับแอกเซสพอยต์ของเครื่องนี้ Wi-Fi ร่วมกัน: ทั้งคู่อยู่บนเราเตอร์เดียวกัน และไม่มีอะไรเปลี่ยน</string>
+    <string name="connect_on_wifi_join">เชื่อมต่อทันทีที่มี Wi-Fi</string>
+    <string name="connect_on_wifi_join_summary">เปิด Android Auto โดยไม่ต้องแตะเมื่อเครือข่ายของโทรศัพท์พร้อม</string>
     <string name="headunit_server_auto_wifi_scan">สแกนหาฮอตสปอตอัตโนมัติ</string>
     <string name="headunit_server_auto_wifi_scan_summary">ขณะที่หน้าหลักแสดงอยู่และยังไม่ได้เชื่อมต่อ Wi-Fi</string>
     <string name="headunit_server_auto_wifi_scan_help">ขณะที่หน้าหลักแสดงอยู่และเครื่องนี้ไม่ได้อยู่บนเครือข่าย Wi-Fi ใด เครื่องจะขอให้ Android สแกน Wi-Fi: ทันที ทุก 35 วินาทีเป็นเวลาสองนาที จากนั้นนาทีละครั้ง เครื่องจึงเชื่อมต่อกับฮอตสปอตของโทรศัพท์ได้เร็วขึ้น Android อนุญาตให้สแกนสี่ครั้งในสองนาที และไม่อนุญาตในเบื้องหลัง</string>

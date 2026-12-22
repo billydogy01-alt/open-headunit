@@ -16,6 +16,14 @@ class T8ProfileTest {
     }
 
     @Test
+    fun looksForThePhoneFasterOnlyWhileNothingWentSilent() {
+        assertEquals(3_000L, T8Profile.rescanDelayMs(0, t8 = true))
+        assertEquals(10_000L, T8Profile.rescanDelayMs(1, t8 = true))
+        assertEquals(60_000L, T8Profile.rescanDelayMs(3, t8 = true))
+        assertEquals(10_000L, T8Profile.rescanDelayMs(0, t8 = false))
+    }
+
+    @Test
     fun raisesOnlyAMutedMediaVolume() {
         assertEquals(8, T8Profile.mediaVolumeTarget(0, 15))
         assertEquals(null, T8Profile.mediaVolumeTarget(3, 15))

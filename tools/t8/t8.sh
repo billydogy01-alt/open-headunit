@@ -84,12 +84,31 @@ remote() {
   }
 }
 
+# Envoie l'APK par la liaison, compare l'empreinte, puis ouvre l'écran d'installation d'Android sur l'autoradio.
+# L'utilisateur touche « Installer » : Android 9 ne laisse pas une appli ordinaire installer sans ce geste.
+update() {
+  local ip="${1:-}" code="${2:-}" apk="${3:-}"
+  [ -f "$apk" ] || { echo "Usage : $0 update IP CODE fichier.apk"; return 1; }
+  local dst="/sdcard/Download/$(basename "$apk")" sum; sum=$(shasum -a 256 "$apk" | cut -d' ' -f1)
+  case "$dst" in *[!A-Za-z0-9._/-]*) echo "Nom de fichier refusé : lettres, chiffres, point et tiret seulement"; return 1;; esac
+  # un seul essai avec un mauvais code : au bout de 10, l'appli ferme la liaison
+  remote "$ip" "$code" sh true | grep -q '\[exit 0\]' || { echo "Autoradio injoignable ou code refusé : rien envoyé"; return 1; }
+  # la liaison coupe à 30 s ; « cat » côté autoradio, car nc seul s'arrête en route quand son entrée est fermée
+  remote "$ip" "$code" sh "timeout 28 toybox nc -p 8766 -l sh -c 'cat > $dst'" >/dev/null &
+  sleep 2
+  nc -G 5 -w 5 "$ip" 8766 < "$apk"; wait
+  remote "$ip" "$code" sh "sha256sum $dst" | grep -q "$sum" || { remote "$ip" "$code" sh "rm -f $dst" >/dev/null; echo "Envoi raté ou non vérifié : fichier effacé de l'autoradio, relance la commande"; return 1; }
+  echo "Envoyé et vérifié : $dst"
+  remote "$ip" "$code" sh "am start --user 0 -a android.intent.action.VIEW -t application/vnd.android.package-archive -d file://$dst"
+}
+
 case "${1:-}" in
   remote) shift; remote "$@";;
+  update) shift; update "$@";;
   connect) connect "${2:-}";;
   diag) diag;;
   install) install_apk "$2";;
   optimise) optimise;;
   restore) restore;;
-  *) echo "Usage : $0 remote IP CODE diag|log|probe|sh 'cmd' | connect [IP] | diag | install fichier.apk | optimise | restore"; exit 1;;
+  *) echo "Usage : $0 remote IP CODE diag|log|probe|sh 'cmd' | update IP CODE fichier.apk | connect [IP] | diag | install fichier.apk | optimise | restore"; exit 1;;
 esac

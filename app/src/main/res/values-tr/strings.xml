@@ -780,6 +780,8 @@
     <string name="headunit_server_network_unit">Ünite AP</string>
     <string name="headunit_server_network_shared">Ortak ağ</string>
     <string name="headunit_server_network_help">Telefonla bu ünitenin hangi WiFi ağını paylaştığı. Telefon AP: bu ünite telefonun erişim noktasına bağlanır. Bağlanana kadar telefon araması bekler ve WiFi ile bağlan önce erişim noktasını tarar. Ünite AP: telefon bu ünitenin erişim noktasına bağlanır. Ortak ağ: ikisi aynı modeme bağlıdır ve hiçbir şey değişmez.</string>
+    <string name="connect_on_wifi_join">WiFi gelir gelmez bağlan</string>
+    <string name="connect_on_wifi_join_summary">Telefonun ağı geldiğinde dokunmadan Android Auto\'yu açar.</string>
     <string name="headunit_server_auto_wifi_scan">Erişim Noktasını Otomatik Tara</string>
     <string name="headunit_server_auto_wifi_scan_summary">Ana ekran açıkken ve WiFi bağlı değilken.</string>
     <string name="headunit_server_auto_wifi_scan_help">Ana ekran açıkken ve bu ünite hiçbir WiFi ağına bağlı değilken Android’den WiFi taraması ister: hemen, iki dakika boyunca 35 saniyede bir, sonra dakikada bir. Böylece ünite telefonun erişim noktasına daha erken bağlanır. Android iki dakikada dört taramaya izin verir, arka planda hiç izin vermez.</string>

@@ -3103,6 +3103,11 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("headunit-server-auto-wifi-scan", false)
         set(value) { prefs.edit().putBoolean("headunit-server-auto-wifi-scan", value).apply() }
 
+    /** Headunit Server (Auto) only: look for the phone as soon as a WiFi is joined, without a tap. */
+    var connectOnWifiJoin: Boolean
+        get() = prefs.getBoolean("connect-on-wifi-join", true)
+        set(value) { prefs.edit().putBoolean("connect-on-wifi-join", value).apply() }
+
     var waitForWifiBeforeWifiDirect: Boolean
         get() = prefs.getBoolean("wait-for-wifi-before-wifi-direct", false)
         set(value) { prefs.edit().putBoolean("wait-for-wifi-before-wifi-direct", value).apply() }

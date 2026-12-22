@@ -803,6 +803,8 @@
     <string name="headunit_server_network_unit">Điểm phát của máy</string>
     <string name="headunit_server_network_shared">WiFi chung</string>
     <string name="headunit_server_network_help">WiFi mà điện thoại và máy này dùng chung. Điểm phát điện thoại: máy này kết nối vào điểm phát của điện thoại. Cho đến lúc đó, việc tìm điện thoại sẽ chờ, và Kết nối qua WiFi sẽ quét tìm điểm phát trước. Điểm phát của máy: điện thoại kết nối vào điểm truy cập của máy này. WiFi chung: cả hai cùng một bộ định tuyến, và không có gì thay đổi.</string>
+    <string name="connect_on_wifi_join">Kết nối ngay khi có WiFi</string>
+    <string name="connect_on_wifi_join_summary">Mở Android Auto mà không cần chạm khi có mạng của điện thoại.</string>
     <string name="headunit_server_auto_wifi_scan">Tự động quét tìm điểm phát</string>
     <string name="headunit_server_auto_wifi_scan_summary">Khi màn hình chính đang hiện và chưa kết nối WiFi.</string>
     <string name="headunit_server_auto_wifi_scan_help">Khi màn hình chính đang hiện và máy này không ở mạng WiFi nào, máy sẽ nhờ Android quét WiFi: ngay lập tức, mỗi 35 giây trong hai phút, sau đó mỗi phút một lần. Nhờ vậy máy kết nối vào điểm phát của điện thoại sớm hơn. Android cho phép bốn lần quét trong hai phút và không cho phép khi chạy nền.</string>

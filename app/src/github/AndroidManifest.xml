@@ -5,6 +5,8 @@
          Android 10 on without it, so "Use this unit's GPS in Android Auto" does nothing in that session. The app does not
          ask for it: the user picks "Allow all the time" under the app's location permission. -->
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- Lets tools/t8/t8.sh update open Android's own install screen on the radio; the user still confirms there. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application>
         <service

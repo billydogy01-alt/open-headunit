@@ -11,13 +11,13 @@ import com.andrerinas.openheadunit.connection.ConnectionStage
 import com.andrerinas.openheadunit.connection.ConnectionStageTracker
 import com.andrerinas.openheadunit.connection.HeldServerSocket
 import com.andrerinas.openheadunit.connection.SameEndpointConnectPolicy
-import com.andrerinas.openheadunit.connection.UnresponsivePeerPolicy
 import com.andrerinas.openheadunit.connection.wifi.direct.P2pTeardownTracker
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiDirectManager
 import com.andrerinas.openheadunit.connection.wifi.direct.WifiRadioSwitchPolicy
 import com.andrerinas.openheadunit.connection.wifi.server.WirelessServer
 import com.andrerinas.openheadunit.connection.wifi.server.WirelessServerHistory
 import com.andrerinas.openheadunit.connection.wifi.server.WirelessServerRestartPolicy
+import com.andrerinas.openheadunit.utils.T8Profile
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.HotspotManager
 import java.net.Socket
@@ -284,7 +284,7 @@ class WifiLauncherSharedServices(val service: AapService) {
                             AppLog.i("AapService: network changed during the last scan; rescanning immediately")
                             0L
                         } else {
-                            UnresponsivePeerPolicy.rescanDelayMs(commManager.silentPeerFailures)
+                            T8Profile.rescanDelayMs(commManager.silentPeerFailures)
                         }
 
                         service.serviceScope.launch {

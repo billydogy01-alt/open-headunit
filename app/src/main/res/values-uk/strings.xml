@@ -806,6 +806,8 @@
     <string name="headunit_server_network_unit">Точка пристрою</string>
     <string name="headunit_server_network_shared">Спільний Wi-Fi</string>
     <string name="headunit_server_network_help">Який Wi-Fi спільний для телефона й цього пристрою. Точка телефона: пристрій підключається до точки доступу телефона. До того пошук телефона чекає, а «Підключити через Wi-Fi» спершу шукає точку доступу. Точка пристрою: телефон підключається до точки доступу цього пристрою. Спільний Wi-Fi: обидва в одному роутері, нічого не змінюється.</string>
+    <string name="connect_on_wifi_join">Підключатися одразу, коли є Wi-Fi</string>
+    <string name="connect_on_wifi_join_summary">Відкриває Android Auto без натискання, коли з’являється мережа телефону.</string>
     <string name="headunit_server_auto_wifi_scan">Шукати точку доступу автоматично</string>
     <string name="headunit_server_auto_wifi_scan_summary">Поки відкрито головний екран і Wi-Fi не підключено.</string>
     <string name="headunit_server_auto_wifi_scan_help">Поки відкрито головний екран і пристрій не підключено до жодної мережі Wi-Fi, він просить Android виконати пошук Wi-Fi: одразу, кожні 35 секунд протягом двох хвилин, потім раз на хвилину. Так пристрій раніше підключається до точки доступу телефона. Android дозволяє чотири пошуки за дві хвилини і жодного у фоні.</string>

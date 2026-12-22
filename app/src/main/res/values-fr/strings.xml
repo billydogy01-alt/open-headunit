@@ -1156,6 +1156,8 @@
     <string name="headunit_server_network_unit">Hotspot unité</string>
     <string name="headunit_server_network_shared">Wi-Fi commun</string>
     <string name="headunit_server_network_help">Le Wi-Fi que le téléphone et cette unité partagent. Hotspot téléphone : cette unité rejoint le point d’accès du téléphone. D’ici là, la recherche du téléphone attend, et Connexion WiFi cherche d’abord le point d’accès. Hotspot unité : le téléphone rejoint le point d’accès de cette unité. Wi-Fi commun : les deux sont sur le même routeur, et rien ne change.</string>
+    <string name="connect_on_wifi_join">Se connecter dès que le Wi-Fi arrive</string>
+    <string name="connect_on_wifi_join_summary">Ouvre Android Auto sans appuyer quand le réseau du téléphone arrive.</string>
     <string name="headunit_server_auto_wifi_scan">Chercher le point d’accès automatiquement</string>
     <string name="headunit_server_auto_wifi_scan_summary">Tant que l’accueil est affiché et qu’aucun Wi-Fi n’est connecté.</string>
     <string name="headunit_server_auto_wifi_scan_help">Tant que l’écran d’accueil est affiché et que cette unité n’est connectée à aucun Wi-Fi, elle demande à Android une recherche Wi-Fi : tout de suite, toutes les 35 secondes pendant deux minutes, puis une fois par minute. L’unité rejoint ainsi plus tôt le point d’accès du téléphone. Android autorise quatre recherches en deux minutes, et aucune en arrière-plan.</string>

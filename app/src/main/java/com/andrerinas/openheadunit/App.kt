@@ -140,6 +140,7 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
         if (unlockedInitDone) return
         unlockedInitDone = true
         T8Profile.applyOnce(this)
+        T8Profile.lightUnitHotspotEarly(this)
 
         // Root support
         component.suExecutor.register()

@@ -777,6 +777,8 @@
     <string name="headunit_server_network_unit">Hotspot jednotky</string>
     <string name="headunit_server_network_shared">Společná Wi-Fi</string>
     <string name="headunit_server_network_help">Kterou Wi-Fi sdílí telefon a tato jednotka. Hotspot telefonu: tato jednotka se připojí k hotspotu telefonu. Do té doby hledání telefonu čeká a Připojit přes WiFi nejdřív hledá hotspot. Hotspot jednotky: telefon se připojí k přístupovému bodu této jednotky. Společná Wi-Fi: oba jsou na stejném routeru a nic se nemění.</string>
+    <string name="connect_on_wifi_join">Připojit hned po připojení Wi-Fi</string>
+    <string name="connect_on_wifi_join_summary">Otevře Android Auto bez klepnutí, jakmile se objeví síť telefonu.</string>
     <string name="headunit_server_auto_wifi_scan">Hledat hotspot automaticky</string>
     <string name="headunit_server_auto_wifi_scan_summary">Dokud je zobrazená domovská obrazovka a není připojena Wi-Fi.</string>
     <string name="headunit_server_auto_wifi_scan_help">Dokud je zobrazená domovská obrazovka a tato jednotka není v žádné síti Wi-Fi, požádá Android o hledání Wi-Fi: hned, dvě minuty každých 35 sekund, pak jednou za minutu. Jednotka se tak dřív připojí k hotspotu telefonu. Android povoluje čtyři hledání za dvě minuty a na pozadí žádné.</string>

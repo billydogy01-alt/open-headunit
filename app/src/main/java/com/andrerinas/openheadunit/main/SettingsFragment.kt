@@ -162,7 +162,7 @@ class SettingsFragment : Fragment() {
         "wifiConnectionMode",
         // Headunit Server (Auto) only. Which network the two share is the one thing a user on the
         // phone's hotspot has to say for the unit to wait for it, and it decides nothing else.
-        "headunitServerNetwork", "headunitServerAutoWifiScan",
+        "headunitServerNetwork", "connectOnWifiJoin", "headunitServerAutoWifiScan",
         "nativeApTransport", "useSystemHotspot", "hotspotBand",
         // The WiFi Direct band, for the same reason as the hotspot one beside it: it is the first
         // thing to try when a wireless session connects and shows no picture, and a user sent to
@@ -262,6 +262,7 @@ class SettingsFragment : Fragment() {
     private var pendingUseSystemHotspot by pending::useSystemHotspot
     private var pendingHeadunitServerNetwork by pending::headunitServerNetwork
     private var pendingHeadunitServerAutoWifiScan by pending::headunitServerAutoWifiScan
+    private var pendingConnectOnWifiJoin by pending::connectOnWifiJoin
     private var pendingWaitForWifi by pending::waitForWifi
     private var pendingWaitForWifiTimeout by pending::waitForWifiTimeout
     private var pendingBluetoothManagerServiceName by pending::bluetoothManagerServiceName
@@ -806,6 +807,7 @@ class SettingsFragment : Fragment() {
         // turning that off must not move it to another network behind the user's back.
         pendingHeadunitServerNetwork?.let { settings.headunitServerNetwork = it }
         pendingHeadunitServerAutoWifiScan?.let { if (it != settings.headunitServerAutoWifiScan) settings.headunitServerAutoWifiScan = it }
+        pendingConnectOnWifiJoin?.let { if (it != settings.connectOnWifiJoin) settings.connectOnWifiJoin = it }
         pendingAutoRestartWifi?.let { if (it != settings.autoRestartWifiWhenP2pStuck) settings.autoRestartWifiWhenP2pStuck = it }
         pendingUseLibusb?.let { if (it != settings.useLibusb) settings.useLibusb = it }
         pendingListenForUsbDevices?.let {
@@ -1629,6 +1631,17 @@ class SettingsFragment : Fragment() {
                     selectedIndex = networks.indexOf(network),
                     onOptionSelected = { index ->
                         pendingHeadunitServerNetwork = networks[index]
+                        checkChanges()
+                        updateSettingsList()
+                    }
+                ))
+                items.add(SettingItem.ToggleSettingEntry(
+                    stableId = "connectOnWifiJoin",
+                    nameResId = R.string.connect_on_wifi_join,
+                    descriptionResId = R.string.connect_on_wifi_join_summary,
+                    isChecked = pendingConnectOnWifiJoin ?: settings.connectOnWifiJoin,
+                    onCheckedChanged = { isChecked ->
+                        pendingConnectOnWifiJoin = isChecked
                         checkChanges()
                         updateSettingsList()
                     }

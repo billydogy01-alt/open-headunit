@@ -1396,6 +1396,8 @@
     <string name="headunit_server_network_unit">Hotspot unit</string>
     <string name="headunit_server_network_shared">WiFi bersama</string>
     <string name="headunit_server_network_help">WiFi mana yang dipakai bersama oleh ponsel dan unit ini. Hotspot ponsel: unit ini bergabung ke hotspot ponsel. Sampai saat itu, pencarian ponsel menunggu, dan Hubungkan lewat Wi-Fi memindai hotspot terlebih dahulu. Hotspot unit: ponsel bergabung ke titik akses unit ini. WiFi bersama: keduanya di router yang sama, dan tidak ada yang berubah.</string>
+    <string name="connect_on_wifi_join">Sambungkan begitu WiFi terhubung</string>
+    <string name="connect_on_wifi_join_summary">Membuka Android Auto tanpa ketukan saat jaringan ponsel tersedia.</string>
     <string name="headunit_server_auto_wifi_scan">Pindai hotspot secara otomatis</string>
     <string name="headunit_server_auto_wifi_scan_summary">Selama layar utama tampil dan tidak ada WiFi tersambung.</string>
     <string name="headunit_server_auto_wifi_scan_help">Selama layar utama tampil dan unit ini tidak berada di jaringan WiFi mana pun, unit meminta Android memindai WiFi: segera, setiap 35 detik selama dua menit, lalu sekali per menit. Dengan begitu unit lebih cepat bergabung ke hotspot ponsel. Android mengizinkan empat pemindaian dalam dua menit, dan tidak ada di latar belakang.</string>

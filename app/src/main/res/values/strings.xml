@@ -1556,6 +1556,8 @@
     <string name="headunit_server_network_unit">Unit hotspot</string>
     <string name="headunit_server_network_shared">Shared WiFi</string>
     <string name="headunit_server_network_help">Which WiFi the phone and this unit share. Phone hotspot: this unit joins the phone’s hotspot. Until it has, the search for the phone waits, and Connect over WiFi scans for the hotspot first. Unit hotspot: the phone joins this unit’s access point. Shared WiFi: both are on the same router, and nothing changes.</string>
+    <string name="connect_on_wifi_join">Connect as Soon as WiFi Is Joined</string>
+    <string name="connect_on_wifi_join_summary">Opens Android Auto without a tap when the phone’s network arrives.</string>
     <string name="headunit_server_auto_wifi_scan">Scan for the Hotspot Automatically</string>
     <string name="headunit_server_auto_wifi_scan_summary">While the home screen is shown and no WiFi is joined.</string>
     <string name="headunit_server_auto_wifi_scan_help">While the home screen is shown and this unit is on no WiFi network, it asks Android for a WiFi scan: at once, every 35 seconds for two minutes, then once a minute. The unit then joins the phone’s hotspot sooner. Android allows four scans in two minutes, and none in the background.</string>

@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.andrerinas.openheadunit.connection.wifi.HeadunitServerNetwork
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
+import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.HotspotBandPreference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -59,5 +60,26 @@ class T8ProfileBluetoothTest {
         Settings(ctx).wifiConnectionMode = WifiLauncherMode.NATIVE
         T8Profile.applyServerProfile(ctx, flags)
         assertEquals(WifiLauncherMode.NATIVE, Settings(ctx).wifiConnectionMode)
+    }
+
+    @Test
+    fun staticFocusRunsOnceSoALaterUserChoiceStays() {
+        T8Profile.applyStaticFocus(ctx, flags)
+        assertTrue(Settings(ctx).staticAudioFocus)
+        Settings(ctx).staticAudioFocus = false
+        T8Profile.applyStaticFocus(ctx, flags)
+        assertFalse(Settings(ctx).staticAudioFocus)
+    }
+
+    @Test
+    fun unitHotspotRunsOnceSoALaterUserChoiceStays() {
+        T8Profile.applyServerProfile(ctx, flags)
+        T8Profile.applyUnitHotspot(ctx, flags)
+        assertEquals(HeadunitServerNetwork.UNIT_HOTSPOT, Settings(ctx).headunitServerNetwork)
+        assertTrue(Settings(ctx).autoEnableHotspot)
+        assertEquals(HotspotBandPreference.FORCE_2_4GHZ, HotspotBandPreference.fromSetting(Settings(ctx).hotspotBand))
+        Settings(ctx).headunitServerNetwork = HeadunitServerNetwork.PHONE_HOTSPOT
+        T8Profile.applyUnitHotspot(ctx, flags)
+        assertEquals(HeadunitServerNetwork.PHONE_HOTSPOT, Settings(ctx).headunitServerNetwork)
     }
 }

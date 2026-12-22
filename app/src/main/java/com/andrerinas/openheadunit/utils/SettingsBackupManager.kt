@@ -304,6 +304,7 @@ object SettingsBackupManager {
         "use-system-hotspot" to ValueType.BOOLEAN,
         "headunit-server-network" to ValueType.INT,
         "headunit-server-auto-wifi-scan" to ValueType.BOOLEAN,
+        "connect-on-wifi-join" to ValueType.BOOLEAN,
         "wait-for-wifi-before-wifi-direct" to ValueType.BOOLEAN,
         "wait-for-wifi-timeout" to ValueType.INT,
         "helper-connection-strategy" to ValueType.INT,

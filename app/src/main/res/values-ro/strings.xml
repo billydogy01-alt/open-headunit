@@ -778,6 +778,8 @@
     <string name="headunit_server_network_unit">Hotspot unitate</string>
     <string name="headunit_server_network_shared">WiFi comun</string>
     <string name="headunit_server_network_help">Ce WiFi împart telefonul și această unitate. Hotspot telefon: această unitate se conectează la hotspotul telefonului. Până atunci, căutarea telefonului așteaptă, iar Conectează prin WiFi caută întâi hotspotul. Hotspot unitate: telefonul se conectează la punctul de acces al acestei unități. WiFi comun: ambele sunt pe același router și nu se schimbă nimic.</string>
+    <string name="connect_on_wifi_join">Conectare imediat ce există WiFi</string>
+    <string name="connect_on_wifi_join_summary">Deschide Android Auto fără atingere când apare rețeaua telefonului.</string>
     <string name="headunit_server_auto_wifi_scan">Caută hotspotul automat</string>
     <string name="headunit_server_auto_wifi_scan_summary">Cât timp ecranul principal e afișat și nu e conectat niciun WiFi.</string>
     <string name="headunit_server_auto_wifi_scan_help">Cât timp ecranul principal este afișat și această unitate nu este în nicio rețea WiFi, cere Android o căutare WiFi: imediat, la fiecare 35 de secunde timp de două minute, apoi o dată pe minut. Astfel unitatea se conectează mai devreme la hotspotul telefonului. Android permite patru căutări în două minute și niciuna în fundal.</string>

@@ -75,6 +75,7 @@ class SettingsPendingCopy {
     var useSystemHotspot: Boolean? = null
     var headunitServerNetwork: HeadunitServerNetwork? = null
     var headunitServerAutoWifiScan: Boolean? = null
+    var connectOnWifiJoin: Boolean? = null
     var waitForWifi: Boolean? = null
     var waitForWifiTimeout: Int? = null
     var bluetoothManagerServiceName: String? = null
@@ -189,6 +190,7 @@ class SettingsPendingCopy {
         useSystemHotspot = settings.useSystemHotspot
         headunitServerNetwork = settings.headunitServerNetwork
         headunitServerAutoWifiScan = settings.headunitServerAutoWifiScan
+        connectOnWifiJoin = settings.connectOnWifiJoin
         waitForWifi = settings.waitForWifiBeforeWifiDirect
         waitForWifiTimeout = settings.waitForWifiTimeout
         bluetoothManagerServiceName = settings.bluetoothManagerServiceName
@@ -317,6 +319,7 @@ class SettingsPendingCopy {
         useSystemHotspot != settings.useSystemHotspot ||
         headunitServerNetwork != settings.headunitServerNetwork ||
         headunitServerAutoWifiScan != settings.headunitServerAutoWifiScan ||
+        connectOnWifiJoin != settings.connectOnWifiJoin ||
         waitForWifi != settings.waitForWifiBeforeWifiDirect ||
         waitForWifiTimeout != settings.waitForWifiTimeout ||
         bluetoothManagerServiceName != settings.bluetoothManagerServiceName ||

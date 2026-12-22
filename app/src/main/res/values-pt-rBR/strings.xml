@@ -778,6 +778,8 @@
     <string name="headunit_server_network_unit">Hotspot da unidade</string>
     <string name="headunit_server_network_shared">WiFi comum</string>
     <string name="headunit_server_network_help">Qual WiFi o celular e esta unidade compartilham. Hotspot do celular: esta unidade entra no hotspot do celular. Até lá, a busca pelo celular espera, e Conectar via Wi-Fi procura o hotspot primeiro. Hotspot da unidade: o celular entra no ponto de acesso desta unidade. WiFi comum: os dois estão no mesmo roteador e nada muda.</string>
+    <string name="connect_on_wifi_join">Conectar assim que houver WiFi</string>
+    <string name="connect_on_wifi_join_summary">Abre o Android Auto sem toque quando a rede do telefone aparece.</string>
     <string name="headunit_server_auto_wifi_scan">Procurar o hotspot automaticamente</string>
     <string name="headunit_server_auto_wifi_scan_summary">Enquanto a tela inicial está aberta e nenhum WiFi está conectado.</string>
     <string name="headunit_server_auto_wifi_scan_help">Enquanto a tela inicial é exibida e esta unidade não está em nenhuma rede WiFi, ela pede ao Android uma busca de WiFi: na hora, a cada 35 segundos por dois minutos e depois uma vez por minuto. Assim a unidade entra antes no hotspot do celular. O Android permite quatro buscas em dois minutos e nenhuma em segundo plano.</string>

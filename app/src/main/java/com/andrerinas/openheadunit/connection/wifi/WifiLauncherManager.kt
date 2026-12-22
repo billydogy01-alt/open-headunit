@@ -8,6 +8,7 @@ import com.andrerinas.openheadunit.connection.ConnectionArbiter
 import com.andrerinas.openheadunit.connection.ConnectionStage
 import com.andrerinas.openheadunit.connection.ConnectionStageTracker
 import com.andrerinas.openheadunit.connection.wifi.direct.NativeBringUpReentryPolicy
+import com.andrerinas.openheadunit.connection.wifi.modes.WifiLauncherAuto
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.ScreenPower
 import com.andrerinas.openheadunit.utils.Settings
@@ -210,6 +211,7 @@ open class WifiLauncherManager(val service: AapService) {
         active?.stop(WifiLauncherStopSequence.ANY)
 
         if (newLauncher.mode != WifiLauncherMode.NATIVE) service.closeRetainedHct()
+        if (newLauncher.mode != WifiLauncherMode.AUTO) WifiLauncherAuto.forgetHotspot()
         // replace it with new one
         active = newLauncher
         sharedServices.update(newLauncher)

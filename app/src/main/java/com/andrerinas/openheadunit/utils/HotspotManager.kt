@@ -66,6 +66,9 @@ object HotspotManager {
      */
     @Volatile private var startInFlight = false
 
+    /** Whether a start is running right now, so a refused second one is not a failed one. */
+    val isStarting: Boolean get() = startInFlight
+
     /**
      * Bumped by every disable. A start captures it on entry and abandons if it moves, because a
      * disable arriving mid-start is somebody switching the hotspot off, not this start failing.
@@ -204,7 +207,8 @@ object HotspotManager {
         try {
             try {
                 val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-                if (wm.isWifiEnabled) {
+                // Still coming up counts too: Android 9 brings back, once the access point goes out, a WiFi it was given on.
+                if (wm.isWifiEnabled || wm.wifiState == WifiManager.WIFI_STATE_ENABLING) {
                     @Suppress("DEPRECATION")
                     wm.isWifiEnabled = false
                     // Wait for the state, not for a stopwatch. Asking a radio that is still on its
@@ -379,14 +383,19 @@ object HotspotManager {
      * Says so when a failed start has left the radio with neither a station nor an access point.
      *
      * The framework drops the station to free the radio for tethering; if the attempt then backs
-     * out, nothing brings it back. This app cannot: setWifiEnabled() is a no-op at its target SDK,
-     * so the only way out is the user toggling WiFi. Worth one clear line, because the symptom
-     * downstream is a WiFi Direct group that never forms and no obvious reason why.
+     * out, nothing brings it back. Up to Android 9 this app can, and does. Later setWifiEnabled() is
+     * a no-op at its target SDK, so the only way out is the user toggling WiFi. Worth one clear line,
+     * because the symptom downstream is a WiFi Direct group that never forms and no obvious reason why.
      */
     private fun warnIfRadioLeftDown(context: Context) {
         try {
             val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
             if (!wm.isWifiEnabled) {
+                @Suppress("DEPRECATION")
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && wm.setWifiEnabled(true)) {
+                    AppLog.w("HotspotManager: no access point came up; switched WiFi back on")
+                    return
+                }
                 AppLog.w("HotspotManager: WiFi is off and no access point came up, so this radio is now carrying neither. Nothing here can switch WiFi back on at this target SDK — toggle WiFi on the device before trying WiFi Direct, or it will not form a group.")
             }
         } catch (e: Exception) {

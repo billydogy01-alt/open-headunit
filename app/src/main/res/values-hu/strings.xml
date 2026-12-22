@@ -776,6 +776,8 @@
     <string name="headunit_server_network_unit">Egység hotspot</string>
     <string name="headunit_server_network_shared">Közös Wi-Fi</string>
     <string name="headunit_server_network_help">Melyik Wi-Fi-t használja közösen a telefon és ez az egység. Telefon hotspot: ez az egység a telefon hotspotjához csatlakozik. Addig a telefon keresése vár, a Csatlakozás WiFi-n pedig először a hotspotot keresi. Egység hotspot: a telefon ennek az egységnek a hozzáférési pontjához csatlakozik. Közös Wi-Fi: mindkettő ugyanazon a routeren van, és semmi sem változik.</string>
+    <string name="connect_on_wifi_join">Csatlakozás, amint van Wi-Fi</string>
+    <string name="connect_on_wifi_join_summary">Érintés nélkül megnyitja az Android Autót, ha megjön a telefon hálózata.</string>
     <string name="headunit_server_auto_wifi_scan">Hotspot automatikus keresése</string>
     <string name="headunit_server_auto_wifi_scan_summary">Amíg a kezdőképernyő látszik, és nincs Wi-Fi kapcsolat.</string>
     <string name="headunit_server_auto_wifi_scan_help">Amíg a kezdőképernyő látszik, és ez az egység nincs Wi-Fi hálózaton, Wi-Fi keresést kér az Androidtól: azonnal, két percig 35 másodpercenként, utána percenként egyszer. Így az egység hamarabb csatlakozik a telefon hotspotjához. Az Android két perc alatt négy keresést enged, a háttérben egyet sem.</string>
