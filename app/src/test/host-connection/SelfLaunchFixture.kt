@@ -108,6 +108,7 @@ class SelfLauncherManager(private val service: Service, private val wifiLauncher
     private var settingsLaunchOwner: CommManager.ConnectionState.Disconnected? = null
     private var retiredSettingsTerminal: CommManager.ConnectionState.Disconnected? = null
     private var selfModeVpnWatchdog: Job? = null
+    private fun logAaCdmReads(service: Service) {}
     private fun installedPath(service: Service) = if (service.modern) SelfLaunchPath.HEADUNIT_SERVER else SelfLaunchPath.LEGACY
     private val VPN_TIMEOUT_MS = 120_000L
     // ADOPT_VPN
@@ -241,10 +242,14 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
     }
     private fun emitSessionState(state: Int, reason: Int = 0) {}
     private fun quiesceWirelessForWiredSession() {}
+    // Records each call the production observer makes; the hold's own rules are unit-tested.
+    class HoldStub { val calls = mutableListOf<String>(); fun begin(peer: String?) { calls.add("begin") }; fun end(reason: String, afterSsl: Boolean?) { calls.add("end:$afterSsl") } }
+    val handsFreeHold = HoldStub()
+    private fun beginHandsFreeHold() { handsFreeHold.begin(null) }
+    private fun endHandsFreeHold(reason: String, disconnectReachedSsl: Boolean? = null) { handsFreeHold.end(reason, disconnectReachedSsl) }
     private fun wifiLockHeldForMs(): Long? = null
     private fun cancelProjectionRaiseDeadline() {}
-    private fun armProjectionRaiseDeadline(value: Any) {}
-    private fun launchAapProjectionActivity() = Unit
+    private fun raiseProjectionOrRunScreenless() {}
     private fun sendBroadcast(intent: Intent) {}
     // XYAUTO
     private fun maybeAutoResumePlaybackOnReconnect() {}
@@ -316,6 +321,14 @@ class Service(private var hasEverConnected: Boolean = true, val commManager: Com
 }
 
 fun main() {
+    Service().use { s ->
+        s.startObserver()
+        val calls = s.handsFreeHold.calls
+        s.commManager.connectionState.value = CommManager.ConnectionState.Connecting; s.main.drain()
+        s.commManager.connectionState.value = CommManager.ConnectionState.HandshakeComplete; s.main.drain()
+        s.commManager.connectionState.value = CommManager.ConnectionState.Disconnected(); s.main.drain()
+        check(calls == listOf("end:null", "begin", "end:false")) { "hold calls on Connecting, SSL, Disconnected: $calls" }
+    }
     Service().use { s ->
         Main(s).requestSelf(); s.deliverHomeCommand(); s.main.drain()
         val originalJob = s.manager.currentLaunch()

@@ -37,6 +37,7 @@ import com.andrerinas.openheadunit.secondscreen.ms912x.Ms912xMode
 import com.andrerinas.openheadunit.secondscreen.ms912x.Ms912xModes
 import com.andrerinas.openheadunit.secondscreen.ms912x.Ms912xWireFormat
 import com.andrerinas.openheadunit.decoder.video.DeviceMemoryProfile
+import com.andrerinas.openheadunit.decoder.audio.AudioRoutingPolicy
 import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusPolicy
 import com.andrerinas.openheadunit.aap.VehicleTypePolicy
 import com.andrerinas.openheadunit.aap.protocol.proto.Control
@@ -51,6 +52,7 @@ import com.andrerinas.openheadunit.connection.wifi.direct.StoredP2pIdentity
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.HelperStrategy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLink
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApAddressRecord
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApAdvertisedEndpoint
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.WakePlanPolicy
@@ -322,6 +324,16 @@ class Settings(private val context: Context) {
         }
 
     /**
+     * Keep this unit's own hands-free client off the phone during a session, so calls stay on the
+     * phone. Call sound then comes from the phone, not the car speakers.
+     */
+    var keepCallsOnPhone: Boolean
+        get() = prefs.getBoolean("keep-calls-on-phone", false)
+        set(value) {
+            prefs.edit().putBoolean("keep-calls-on-phone", value).apply()
+        }
+
+    /**
      * Show the projection over the lock screen. While the unit is locked nothing reaches the phone:
      * touches, keys and scroll are held back (see [com.andrerinas.openheadunit.input.LockedInputPolicy]),
      * so the map and directions can be read but nothing can be opened. Off by default.
@@ -561,6 +573,13 @@ class Settings(private val context: Context) {
         get() = prefs.getInt("dpi-pixel-density", 0) // Default 0 for Auto
         set(value) {
             prefs.edit().putInt("dpi-pixel-density", value).apply()
+        }
+
+    /** Separate DPI setting for Apple CarPlay (Native CarPlay and USB CarPlay Box). 0 = Auto. */
+    var carPlayDpi: Int
+        get() = prefs.getInt("carplay-dpi", 0)
+        set(value) {
+            prefs.edit().putInt("carplay-dpi", value).apply()
         }
 
     /** The layout Auto works inside, a [DisplayLayoutPolicy.Pane] name; empty is the plain Automatic. */
@@ -968,6 +987,21 @@ class Settings(private val context: Context) {
     var carPlayNativeEnabled: Boolean
         get() = prefs.getBoolean("carplay-native-enabled", false)
         set(value) { prefs.edit().putBoolean("carplay-native-enabled", value).apply() }
+
+    /** Which network wireless CarPlay puts the iPhone on. WiFi Direct unless the user picks a named network. */
+    var carPlayWirelessLink: CarPlayWirelessLink
+        get() = CarPlayWirelessLink.byIdOrDefault(prefs.getInt("carplay-wireless-link", -1))
+        set(value) { prefs.edit().putInt("carplay-wireless-link", value.id).apply() }
+
+    /** The named network's SSID; empty takes the network the unit has joined. */
+    var carPlayNetworkSsid: String
+        get() = prefs.getString("carplay-network-ssid", "") ?: ""
+        set(value) { prefs.edit().putString("carplay-network-ssid", value).apply() }
+
+    /** The named network's WPA2 password, sent to the iPhone over Bluetooth. Never exported. */
+    var carPlayNetworkPassword: String
+        get() = prefs.getString(KEY_CARPLAY_NETWORK_PASSWORD, "") ?: ""
+        set(value) { prefs.edit().putString(KEY_CARPLAY_NETWORK_PASSWORD, value).apply() }
 
     /**
      * Whether this unit leaves its own WiFi network for the WiFi Direct bring-up, as a
@@ -1467,6 +1501,18 @@ class Settings(private val context: Context) {
         get() = prefs.getInt("aux-network-size", 0)
         set(value) { prefs.edit().putInt("aux-network-size", value).apply() }
 
+    /**
+     * The part of the network stream's frame a receiver shows, for a panel that is not a standard
+     * shape; 0 is the whole frame. See [SecondScreenOutputPolicy.networkPictureTarget].
+     */
+    var auxNetworkPictureWidth: Int
+        get() = prefs.getInt("aux-network-picture-width", 0)
+        set(value) { prefs.edit().putInt("aux-network-picture-width", value).apply() }
+
+    var auxNetworkPictureHeight: Int
+        get() = prefs.getInt("aux-network-picture-height", 0)
+        set(value) { prefs.edit().putInt("aux-network-picture-height", value).apply() }
+
     /** The TCP port the network stream listens on. */
     var auxNetworkPort: Int
         get() = NetworkStreamPolicy.portOrDefault(prefs.getInt("aux-network-port", NetworkStreamPolicy.DEFAULT_PORT))
@@ -1702,6 +1748,15 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("enable-audio-sink", true)
         set(value) { prefs.edit().putBoolean("enable-audio-sink", value).apply() }
 
+    // Make a session a map screen: keep guidance (and the system sounds Android Auto requires),
+    // drop the media sink so no music is sent, and withhold the hands-free address so Android Auto
+    // keeps telephony disabled and calls stay on the phone. Off leaves service discovery exactly
+    // as it was before this setting existed. See AudioSinkAnnouncementPolicy and
+    // BluetoothAnnouncePolicy for the two halves.
+    var mapsAudioOnly: Boolean
+        get() = prefs.getBoolean("maps-audio-only", false)
+        set(value) { prefs.edit().putBoolean("maps-audio-only", value).apply() }
+
     var staticAudioFocus: Boolean
         get() = prefs.getBoolean("static-audio-focus", false)
         set(value) { prefs.edit().putBoolean("static-audio-focus", value).apply() }
@@ -1779,6 +1834,27 @@ class Settings(private val context: Context) {
     var systemAudioStream: Int
         get() = prefs.getInt("system-audio-stream", AudioManager.STREAM_NOTIFICATION)
         set(value) { prefs.edit().putInt("system-audio-stream", value).apply() }
+
+    // Whether audio plays on the streams above or as car audio usages; see AudioRoutingPolicy. AUTO
+    // is the stored zero value and means streams on anything but an Android Automotive OS car, so an
+    // unset preference keeps the behaviour every existing install has.
+    var audioRouting: AudioRoutingPolicy.Mode
+        get() = AudioRoutingPolicy.Mode.fromInt(
+            prefs.getInt("audio-routing", AudioRoutingPolicy.Mode.AUTO.value)
+        )
+        set(value) { prefs.edit().putInt("audio-routing", value.value).apply() }
+
+    /** True on an Android Automotive OS car: a device that declares FEATURE_AUTOMOTIVE. */
+    val isAutomotiveDevice: Boolean
+        get() = try {
+            context.packageManager.hasSystemFeature(AudioRoutingPolicy.FEATURE_AUTOMOTIVE)
+        } catch (e: Exception) {
+            false
+        }
+
+    /** Whether the saved [audioRouting] means car audio usages on this device. */
+    val usesCarAudioUsages: Boolean
+        get() = AudioRoutingPolicy.usesCarUsages(audioRouting, isAutomotiveDevice, Build.VERSION.SDK_INT)
 
     var micInputSource: Int
         get() = prefs.getInt("mic-input-source", 0) // Default: DEFAULT
@@ -2259,7 +2335,8 @@ class Settings(private val context: Context) {
         SCREEN_BRIGHTNESS(5),
         CAR_SIGNAL(6),
         LOCATION(7),
-        SYSTEM(8);
+        SYSTEM(8),
+        SYSTEM_SIGNAL(9);
 
         companion object {
             private val map = NightMode.values().associateBy(NightMode::value)
@@ -2404,6 +2481,7 @@ class Settings(private val context: Context) {
         const val KEY_LOG_LEVEL = "log-level"
         const val KEY_ALLOW_EXTERNAL_CONFIGURATION = "allow-external-configuration"
         const val KEY_NAVIGATION_UPDATE_SHARE_PACKAGES = "navigation-update-share-packages"
+        const val KEY_CARPLAY_NETWORK_PASSWORD = "carplay-network-password"
         const val KEY_LOG_SOURCE = "log-source"
         const val KEY_LOG_LOCATION = "log-location"
         /** Persist whether log capture should be active across restarts. */
@@ -3181,6 +3259,19 @@ class Settings(private val context: Context) {
         get() = prefs.getLong("connection-issue-headunit-server-deaf", 0L)
         set(value) = prefs.edit().putLong("connection-issue-headunit-server-deaf", value).apply()
 
+    var connectionIssueAaProjectionRoleAtEpochMs: Long
+        get() = prefs.getLong("connection-issue-aa-projection-role", 0L)
+        set(value) = prefs.edit().putLong("connection-issue-aa-projection-role", value).apply()
+
+    /** Keyed to the Android Auto install and API level, so an update or upgrade forgets it. */
+    var selfModeFormedAaUpdateTime: Long
+        get() = prefs.getLong("self-mode-formed-aa-update-time", 0L)
+        set(value) = prefs.edit().putLong("self-mode-formed-aa-update-time", value).apply()
+
+    var selfModeFormedSdk: Int
+        get() = prefs.getInt("self-mode-formed-sdk", 0)
+        set(value) = prefs.edit().putInt("self-mode-formed-sdk", value).apply()
+
     /** Another device held this unit's hands-free link, so the woken phone could not have it. */
     var connectionIssueHandsFreeHeldAtEpochMs: Long
         get() = prefs.getLong("connection-issue-hands-free-held", 0L)
@@ -3357,5 +3448,11 @@ class Settings(private val context: Context) {
     var externalBtZjSocketTransport: Boolean
         get() = prefs.getBoolean("external-bt-zj-socket-transport", false)
         set(value) = prefs.edit().putBoolean("external-bt-zj-socket-transport", value).apply()
+
+    // Carry the Native AA handshake over Suding's sdsdk816 stack (/dev/rf_serial + /dev/socket/goc_rfcom).
+    // Off by default: the app also takes this route automatically when /dev/socket/goc_rfcom accepts a connect.
+    var externalBtSudingTransport: Boolean
+        get() = prefs.getBoolean("external-bt-suding-transport", false)
+        set(value) = prefs.edit().putBoolean("external-bt-suding-transport", value).apply()
 
 }

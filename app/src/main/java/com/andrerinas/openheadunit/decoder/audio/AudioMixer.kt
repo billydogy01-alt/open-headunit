@@ -32,7 +32,9 @@ class AudioMixer(
     private val duckMediaForSpeech: Boolean = false,
     private val canRender: () -> Boolean = { true },
     private val onRecoveryActivity: () -> Unit = {},
-    private val matchingMode: AudioTimeCorrectionMode = AudioTimeCorrectionMode.OHU
+    private val matchingMode: AudioTimeCorrectionMode = AudioTimeCorrectionMode.OHU,
+    /** Null plays on [stream] as before; see [AudioRoutingPolicy]. */
+    private val carUsage: AudioRoutingPolicy.CarUsage? = null
 ) {
     companion object {
         const val OUTPUT_SAMPLE_RATE = 48000
@@ -96,6 +98,7 @@ class AudioMixer(
     private val running = AtomicBoolean(false)
     private val hasReceivedAudio = AtomicBoolean(false)
     private val feedSignal = Semaphore(0)
+    private val mediaKeyReclaimRequested = AtomicBoolean(false)
     private var mixThread: Thread? = null
     private var bankRecoveryAnnounced = false // Output-owner thread only.
     @Volatile private var output: RecoveringPcmOutput? = null
@@ -110,10 +113,17 @@ class AudioMixer(
     private val limiter = MixerSoftClipper()
     private val ducking = MixerDuckingEnvelope(OUTPUT_SAMPLE_RATE)
 
+    /** Ask the mixer thread to re-enter STARTED on its output, so the media keys come back to us. */
+    internal fun requestMediaKeyReclaim() {
+        mediaKeyReclaimRequested.set(true)
+        if (feedSignal.availablePermits() == 0) feedSignal.release()
+    }
+
     fun start() {
         if (!running.compareAndSet(false, true)) return
+        mediaKeyReclaimRequested.set(false)
         try {
-            val createOutput = { AudioOutputFactory.create(stream, attachHwDspEqualizer, preferAAudio) }
+            val createOutput = { AudioOutputFactory.create(stream, attachHwDspEqualizer, preferAAudio, carUsage) }
             output = RecoveringPcmOutput(null, createOutput, SystemClock::elapsedRealtime) {
                 recordDiagnostic(SystemClock.elapsedRealtime(), it, warning = true)
             }
@@ -519,7 +529,7 @@ class AudioMixer(
         val bufferTuner = OutputBufferTuner()
         bufferTuner.update(device, requestedFrames)
         var renderBurst = renderBurstFrames(device)
-        recordDiagnostic(SystemClock.elapsedRealtime(), "opened ${device.name}, stream=$stream, capacity=${device.capacityFrames} frames, " +
+        recordDiagnostic(SystemClock.elapsedRealtime(), "opened ${device.name}, stream=$stream${carUsage?.let { ", usage=${it.usage}" } ?: ""}, capacity=${device.capacityFrames} frames, " +
             "effective=${device.bufferFrames} frames, staging=${device.stagingBufferFrames}, " +
             "burst=${device.burstFrames}, minimum=$tuningMinimum, maximum=${policy.maximumFrames}, cycle=${MIX_INTERVAL_MS}ms")
         val lifecycle = MixerOutputLifecycle(keepOutputActive)
@@ -536,6 +546,19 @@ class AudioMixer(
             val now = SystemClock.elapsedRealtime()
             if (lastCycleMs >= 0) loopGapMaxMs = maxOf(loopGapMaxMs, now - lastCycleMs)
             lastCycleMs = now
+            if (mediaKeyReclaimRequested.getAndSet(false)) {
+                val action = lifecycle.mediaKeyReclaim(device.liveName == AudioTrackPcmOutput.NAME, device.isTerminal)
+                when (action) {
+                    MixerOutputLifecycle.Reclaim.PLAY -> device.start()
+                    MixerOutputLifecycle.Reclaim.PLAY_THEN_PAUSE -> { device.start(); device.pause() }
+                    MixerOutputLifecycle.Reclaim.SKIP -> {}
+                }
+                AppLog.i("AudioMixer: media key reclaim id=$stream action=" + when (action) {
+                    MixerOutputLifecycle.Reclaim.PLAY -> "play"
+                    MixerOutputLifecycle.Reclaim.PLAY_THEN_PAUSE -> "play-then-pause"
+                    MixerOutputLifecycle.Reclaim.SKIP -> "skip"
+                })
+            }
             if (now >= nextPcmDiagnosticMs) {
                 for ((id, state) in channels) {
                     state.buffer.takeStarvation()?.let { event ->

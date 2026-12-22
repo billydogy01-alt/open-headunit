@@ -93,6 +93,7 @@ class CommManager {
  private var btMediaLinkCheckedAt:Long?=null
  private fun dropOwedScans(){}
  private fun noteHandshakeOutcome(silent:Boolean){}
+ private fun noteSelfModeSessionFormed(){}
  private fun settleSessionClaim(formed:Boolean){}
  @Volatile private var sessionLink:Pair<ProjectionConnection,VideoStarvationPolicy.Link>?=null
  val linkReads=mutableListOf<ProjectionConnection>()
@@ -100,6 +101,7 @@ class CommManager {
  val endedLinks=mutableListOf<VideoStarvationPolicy.Link?>()
  private fun noteSessionEnded(renderedAnyFrame:Boolean, deliberateEnd:Boolean=false, link:VideoStarvationPolicy.Link?=null){endedLinks.add(link)}
  val connectionState get()=_connectionState
+ private fun markConnected(){_connectionState.value=ConnectionState.Connected}
  val state get()=_connectionState.value
  fun owner()=checkNotNull(_transport)
  fun nullableOwner()=_transport

@@ -84,6 +84,7 @@ object SettingsBackupManager {
         "night-overlay-show-track" to ValueType.BOOLEAN,
         "night-overlay-background" to ValueType.INT,
         "keep-dummy-vpn-during-session" to ValueType.BOOLEAN,
+        "keep-calls-on-phone" to ValueType.BOOLEAN,
         "stand-down-station-mode" to ValueType.INT,
         "wifi-direct-stable-identity" to ValueType.BOOLEAN,
         "hide-battery-level" to ValueType.BOOLEAN,
@@ -116,9 +117,12 @@ object SettingsBackupManager {
         "external-bt-zbt-transport" to ValueType.BOOLEAN,
         "external-bt-blink-transport" to ValueType.BOOLEAN,
         "external-bt-zj-socket-transport" to ValueType.BOOLEAN,
+        "external-bt-suding-transport" to ValueType.BOOLEAN,
         "device-specific-head-unit-model" to ValueType.STRING,
         "device-specific-pause-projection-on-reverse" to ValueType.BOOLEAN,
         "device-specific-lynk-co-wifi-ipcp" to ValueType.BOOLEAN,
+        "device-specific-tengshi-audio-handback" to ValueType.BOOLEAN,
+        "device-specific-tengshi-pause-projection-on-reverse" to ValueType.BOOLEAN,
         "wifi-scan-enabled" to ValueType.BOOLEAN,
         "wifi-scan-fyt-auto-start" to ValueType.BOOLEAN,
         "allow-devices" to ValueType.STRING_SET,
@@ -173,6 +177,7 @@ object SettingsBackupManager {
         "view-mode" to ValueType.INT,
         Settings.KEY_SCREEN_ORIENTATION to ValueType.INT,
         "dpi-pixel-density" to ValueType.INT,
+        "carplay-dpi" to ValueType.INT,
         "dpi-auto-layout" to ValueType.STRING,
         "display-size-preset" to ValueType.STRING,
         "pixel-aspect-ratio-e4" to ValueType.INT,
@@ -204,6 +209,7 @@ object SettingsBackupManager {
         "auto-connect-last-session" to ValueType.BOOLEAN,
         "auto-connect-single-usb" to ValueType.BOOLEAN,
         "enable-audio-sink" to ValueType.BOOLEAN,
+        "maps-audio-only" to ValueType.BOOLEAN,
         "static-audio-focus" to ValueType.BOOLEAN,
         // Enum-backed, but INT is safe: Settings.playbackFocusMode reads it through
         // PlaybackFocusPolicy.Mode.fromInt, which falls back to AUTO for anything out of range.
@@ -221,6 +227,9 @@ object SettingsBackupManager {
         "media-audio-stream" to ValueType.INT,
         "guidance-audio-stream" to ValueType.INT,
         "system-audio-stream" to ValueType.INT,
+        // Enum-backed: read through AudioRoutingPolicy.Mode.fromInt, which falls back to AUTO for
+        // anything out of range.
+        "audio-routing" to ValueType.INT,
         "use-head-unit-microphone" to ValueType.BOOLEAN,
         "mic-input-source" to ValueType.INT,
         "audio-latency-multiplier" to ValueType.INT,
@@ -234,6 +243,9 @@ object SettingsBackupManager {
         "use-native-ssl" to ValueType.BOOLEAN,
         "auto-start-self-mode" to ValueType.BOOLEAN,
         "auto-connect-delay-seconds" to ValueType.INT,
+        // Not edited on the settings screen, so a settings file or ACTION_SET_SETTINGS is how they are set.
+        "aux-network-picture-width" to ValueType.INT,
+        "aux-network-picture-height" to ValueType.INT,
         "auto-start-on-usb" to ValueType.BOOLEAN,
         "usb-connect-on-plug-in" to ValueType.BOOLEAN,
         "auto-start-on-boot" to ValueType.BOOLEAN,
@@ -246,6 +258,8 @@ object SettingsBackupManager {
         "usb-wireless-dongle" to ValueType.BOOLEAN,
         "carplay-box-enabled" to ValueType.BOOLEAN,
         "carplay-native-enabled" to ValueType.BOOLEAN,
+        "carplay-wireless-link" to ValueType.INT,
+        "carplay-network-ssid" to ValueType.STRING,
         "reopen-on-reconnection" to ValueType.BOOLEAN,
         "auto-connect-priority-order" to ValueType.STRING,
         "auto-start-bt-macs" to ValueType.STRING_SET,
@@ -343,7 +357,9 @@ object SettingsBackupManager {
      * configuration is on may name an app, least of all itself.
      */
     internal val resetOnlyKeys = setOf(
-        Settings.KEY_NAVIGATION_UPDATE_SHARE_PACKAGES
+        Settings.KEY_NAVIGATION_UPDATE_SHARE_PACKAGES,
+        // A router password must not reach the export file in Downloads.
+        Settings.KEY_CARPLAY_NETWORK_PASSWORD,
     )
 
     private val wifiScanBackupKeys = mapOf(
@@ -358,12 +374,14 @@ object SettingsBackupManager {
         "gal-compatibility-mode",
         "fps-limit",
         "dpi-pixel-density",
+        "carplay-dpi",
         "dpi-auto-layout",
         "pixel-aspect-ratio-e4",
         "force-software-decoding",
         "software-video-decoder",
         "enable-rotary",
         "enable-audio-sink",
+        "maps-audio-only",
         "use-head-unit-microphone",
         "static-audio-focus",
         "playback-focus-mode",
@@ -371,6 +389,7 @@ object SettingsBackupManager {
         "media-audio-stream",
         "guidance-audio-stream",
         "system-audio-stream",
+        "audio-routing",
         "use-aac-audio",
         "attach_hw_dsp_equalizer",
         "audio-latency-multiplier",
@@ -392,6 +411,8 @@ object SettingsBackupManager {
         "device-specific-head-unit-model",
         "device-specific-pause-projection-on-reverse",
         "device-specific-lynk-co-wifi-ipcp",
+        "device-specific-tengshi-audio-handback",
+        "device-specific-tengshi-pause-projection-on-reverse",
         "wifi-scan-enabled",
         "wifi-scan-fyt-auto-start"
     )

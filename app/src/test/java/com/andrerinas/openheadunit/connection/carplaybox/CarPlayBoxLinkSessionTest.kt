@@ -120,6 +120,15 @@ class CarPlayBoxLinkSessionTest {
     }
 
     @Test
+    fun `screen finishes when phone is unplugged from a linked box`() {
+        assertEquals(false, CarPlayBoxLinkSession.shouldFinishScreen(Phase.Opening, sawPhoneConnected = false))
+        assertEquals(false, CarPlayBoxLinkSession.shouldFinishScreen(Phase.Linked(false), sawPhoneConnected = false))
+        assertEquals(false, CarPlayBoxLinkSession.shouldFinishScreen(Phase.Linked(true), sawPhoneConnected = true))
+        assertEquals(true, CarPlayBoxLinkSession.shouldFinishScreen(Phase.Linked(false), sawPhoneConnected = true))
+        assertEquals(true, CarPlayBoxLinkSession.shouldFinishScreen(Phase.Ended("unplugged"), sawPhoneConnected = false))
+    }
+
+    @Test
     fun `phone gone returns to linked without a phone and never ends`() {
         val run = started()
         run.step(Event.OpenEchoed, 10)
@@ -141,5 +150,16 @@ class CarPlayBoxLinkSessionTest {
     fun `no path sends command 22`() {
         assertEquals(23, CarPlayBoxMessages.CMD_AUDIO_OVER_USB)
         assertTrue(CarPlayBoxMessages.CMD_AUDIO_OVER_USB != 22)
+    }
+
+    @Test
+    fun `the wait panel asks for the phone, then shows connecting, then goes at the first picture`() {
+        assertEquals(CarPlayBoxLinkSession.WaitPanel.PLUG_PHONE, CarPlayBoxLinkSession.waitPanel(Phase.Opening, false))
+        assertEquals(CarPlayBoxLinkSession.WaitPanel.PLUG_PHONE, CarPlayBoxLinkSession.waitPanel(Phase.Linked(false), false))
+        assertEquals(CarPlayBoxLinkSession.WaitPanel.CONNECTING, CarPlayBoxLinkSession.waitPanel(Phase.Linked(true), false))
+        assertEquals(CarPlayBoxLinkSession.WaitPanel.NONE, CarPlayBoxLinkSession.waitPanel(Phase.Linked(true), true))
+        assertEquals("AutoBox", CarPlayBoxLinkSession.waitBtName(CarPlayBoxLinkSession.WaitPanel.PLUG_PHONE, "AutoBox"))
+        assertEquals(null, CarPlayBoxLinkSession.waitBtName(CarPlayBoxLinkSession.WaitPanel.CONNECTING, "AutoBox"))
+        assertEquals(null, CarPlayBoxLinkSession.waitBtName(CarPlayBoxLinkSession.WaitPanel.NONE, "AutoBox"))
     }
 }

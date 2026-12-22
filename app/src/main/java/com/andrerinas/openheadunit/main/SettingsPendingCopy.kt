@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.main
 
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLink
 import com.andrerinas.openheadunit.aap.protocol.messages.BluetoothAnnouncePolicy
 import com.andrerinas.openheadunit.connection.wifi.HeadunitServerNetwork
 import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
@@ -37,6 +38,7 @@ class SettingsPendingCopy {
     var bluetoothAddress: String? = null
     var bluetoothAnnounceSkip: Boolean? = null
     var enableAudioSink: Boolean? = null
+    var mapsAudioOnly: Boolean? = null
     var staticAudioFocus: Boolean? = null
     var playbackFocusMode: PlaybackFocusPolicy.Mode? = null
     var useAacAudio: Boolean? = null
@@ -64,6 +66,9 @@ class SettingsPendingCopy {
     var keepDummyVpnDuringSession: Boolean? = null
     var carPlayBoxEnabled: Boolean? = null
     var carPlayNativeEnabled: Boolean? = null
+    var carPlayWirelessLink: CarPlayWirelessLink? = null
+    var carPlayNetworkSsid: String? = null
+    var carPlayNetworkPassword: String? = null
     var wifiConnectionMode: WifiLauncherMode? = null
     var helperConnectionStrategy: HelperStrategy? = null
     var autoEnableHotspot: Boolean? = null
@@ -78,6 +83,7 @@ class SettingsPendingCopy {
     var externalBtZbtTransport: Boolean? = null
     var externalBtBlinkTransport: Boolean? = null
     var externalBtZjSocketTransport: Boolean? = null
+    var externalBtSudingTransport: Boolean? = null
     var nativeApTransport: NativeStrategy? = null
     var nativeDriverSelectionMode: NativeDriverSelectionPolicy.Mode? = null
     var nativeDriverSelectionTimeout: Int? = null
@@ -108,6 +114,7 @@ class SettingsPendingCopy {
     var killOnDisconnect: Boolean? = null
     var autoKillOemApps: Boolean? = null
     var raiseProjectionDuringCall: Boolean? = null
+    var keepCallsOnPhone: Boolean? = null
     var showOverLockScreen: Boolean? = null
     var nightOverlayWhileLocked: Boolean? = null
     var lockedGestures: Boolean? = null
@@ -145,6 +152,7 @@ class SettingsPendingCopy {
         bluetoothAddress = settings.bluetoothAddress
         bluetoothAnnounceSkip = BluetoothAnnouncePolicy.isSkip(settings.bluetoothAnnounceMode)
         enableAudioSink = settings.enableAudioSink
+        mapsAudioOnly = settings.mapsAudioOnly
         staticAudioFocus = settings.staticAudioFocus
         playbackFocusMode = settings.playbackFocusMode
         useAacAudio = settings.useAacAudio
@@ -172,6 +180,9 @@ class SettingsPendingCopy {
         keepDummyVpnDuringSession = settings.keepDummyVpnDuringSession
         carPlayBoxEnabled = settings.carPlayBoxEnabled
         carPlayNativeEnabled = settings.carPlayNativeEnabled
+        carPlayWirelessLink = settings.carPlayWirelessLink
+        carPlayNetworkSsid = settings.carPlayNetworkSsid
+        carPlayNetworkPassword = settings.carPlayNetworkPassword
         wifiConnectionMode = settings.wifiConnectionMode
         helperConnectionStrategy = settings.helperConnectionStrategy
         autoEnableHotspot = settings.autoEnableHotspot
@@ -186,6 +197,7 @@ class SettingsPendingCopy {
         externalBtZbtTransport = settings.externalBtZbtTransport
         externalBtBlinkTransport = settings.externalBtBlinkTransport
         externalBtZjSocketTransport = settings.externalBtZjSocketTransport
+        externalBtSudingTransport = settings.externalBtSudingTransport
         nativeApTransport = settings.nativeApStrategy
         nativeDriverSelectionMode = settings.nativeDriverSelectionMode
         nativeDriverSelectionTimeout = settings.nativeDriverSelectionTimeoutSec
@@ -216,6 +228,7 @@ class SettingsPendingCopy {
         killOnDisconnect = settings.rawKillOnDisconnect
         autoKillOemApps = settings.autoKillOemApps
         raiseProjectionDuringCall = settings.raiseProjectionDuringCall
+        keepCallsOnPhone = settings.keepCallsOnPhone
         showOverLockScreen = settings.showOverLockScreen
         nightOverlayWhileLocked = settings.nightOverlayWhileLocked
         lockedGestures = settings.lockedGestures
@@ -233,9 +246,17 @@ class SettingsPendingCopy {
         hideExitButton = settings.hideExitButton
     }
 
-    /** Writes the native CarPlay switch only when the user changed it, so the default stays live (ADR 0001). */
-    fun saveCarPlayNativeTo(settings: Settings) {
+    /**
+     * Writes the native CarPlay switch and the wireless link only when the user changed them, so a default stays live
+     * (ADR 0001). True when the link changed, so the caller restarts the wireless listener.
+     */
+    fun saveCarPlayNativeTo(settings: Settings): Boolean {
         carPlayNativeEnabled?.let { if (it != settings.carPlayNativeEnabled) settings.carPlayNativeEnabled = it }
+        var linkChanged = false
+        carPlayWirelessLink?.let { if (it != settings.carPlayWirelessLink) { settings.carPlayWirelessLink = it; linkChanged = true } }
+        carPlayNetworkSsid?.let { if (it != settings.carPlayNetworkSsid) { settings.carPlayNetworkSsid = it; linkChanged = true } }
+        carPlayNetworkPassword?.let { if (it != settings.carPlayNetworkPassword) { settings.carPlayNetworkPassword = it; linkChanged = true } }
+        return linkChanged
     }
 
     fun differsFrom(settings: Settings): Boolean =
@@ -259,6 +280,7 @@ class SettingsPendingCopy {
         bluetoothAddress != settings.bluetoothAddress ||
         bluetoothAnnounceSkip != BluetoothAnnouncePolicy.isSkip(settings.bluetoothAnnounceMode) ||
         enableAudioSink != settings.enableAudioSink ||
+        mapsAudioOnly != settings.mapsAudioOnly ||
         staticAudioFocus != settings.staticAudioFocus ||
         playbackFocusMode != settings.playbackFocusMode ||
         useAacAudio != settings.useAacAudio ||
@@ -286,6 +308,9 @@ class SettingsPendingCopy {
         keepDummyVpnDuringSession != settings.keepDummyVpnDuringSession ||
         carPlayBoxEnabled != settings.carPlayBoxEnabled ||
         carPlayNativeEnabled != settings.carPlayNativeEnabled ||
+        carPlayWirelessLink != settings.carPlayWirelessLink ||
+        carPlayNetworkSsid != settings.carPlayNetworkSsid ||
+        carPlayNetworkPassword != settings.carPlayNetworkPassword ||
         wifiConnectionMode != settings.wifiConnectionMode ||
         helperConnectionStrategy != settings.helperConnectionStrategy ||
         autoEnableHotspot != settings.autoEnableHotspot ||
@@ -300,6 +325,7 @@ class SettingsPendingCopy {
         externalBtZbtTransport != settings.externalBtZbtTransport ||
         externalBtBlinkTransport != settings.externalBtBlinkTransport ||
         externalBtZjSocketTransport != settings.externalBtZjSocketTransport ||
+        externalBtSudingTransport != settings.externalBtSudingTransport ||
         nativeApTransport != settings.nativeApStrategy ||
         nativeDriverSelectionMode != settings.nativeDriverSelectionMode ||
         nativeDriverSelectionTimeout != settings.nativeDriverSelectionTimeoutSec ||
@@ -330,6 +356,7 @@ class SettingsPendingCopy {
         killOnDisconnect != settings.rawKillOnDisconnect ||
         autoKillOemApps != settings.autoKillOemApps ||
         raiseProjectionDuringCall != settings.raiseProjectionDuringCall ||
+        keepCallsOnPhone != settings.keepCallsOnPhone ||
         showOverLockScreen != settings.showOverLockScreen ||
         nightOverlayWhileLocked != settings.nightOverlayWhileLocked ||
         lockedGestures != settings.lockedGestures ||

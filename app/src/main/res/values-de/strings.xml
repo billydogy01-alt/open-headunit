@@ -927,11 +927,22 @@
     <string name="scan_with_wireless_helper">Scanne diesen QR-Code mit dem QR-Scanner im Wireless Helper auf deinem Handy.</string>
     <string name="share_hotspot_qr_error">Die Zugangsdaten des aktiven WLAN-Hotspots konnten nicht abgerufen werden. Stelle sicher, dass der Hotspot und der Standort aktiviert sind.</string>
     <string name="carplay_box_title">CarPlay-Box (experimentell)</string>
+    <string name="carplay_box_plug_phone">Schließ dein iPhone an die CarPlay-Box an</string>
+    <string name="carplay_box_bt_name">Oder koppel dein Smartphone per Bluetooth mit %1$s</string>
     <string name="carplay_box_description">Öffnet eine angeschlossene CarPlay-Box. Lass diese App geöffnet. Mit dem iPhone nicht getestet.</string>
     <string name="carplay_native_header">Natives CarPlay (experimentell)</string>
     <string name="carplay_native_title">Natives CarPlay über USB</string>
     <string name="carplay_native_description">Experimentell. iOS 17 und deine eigene Apple-Identität. Belegt den VPN-Platz.</string>
     <string name="carplay_native_unavailable_api">Benötigt Android 5.0 oder neuer</string>
+    <string name="carplay_native_unavailable_floor">Benötigt Android 4.2 oder neuer</string>
+    <string name="carplay_wireless_link">Drahtloses CarPlay-Netzwerk</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: Das Autoradio baut ein eigenes Netzwerk für das iPhone auf. Das ist die Standardeinstellung.\n\nBenanntes Netzwerk: Das iPhone verbindet sich mit einem WLAN, in dem das Autoradio bereits angemeldet ist. Das ist der eigene Hotspot des Autoradios oder ein gemeinsamer Router. Nutze es, wenn WiFi Direct auf diesem Autoradio nicht funktioniert. Das Netzwerk braucht ein Passwort. Der Personal Hotspot des iPhones funktioniert nicht.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Benanntes Netzwerk</string>
+    <string name="carplay_network_ssid">Netzwerkname</string>
+    <string name="carplay_network_ssid_message">Der Name des Hotspots oder WLANs, in dem das Autoradio angemeldet ist. Lass das Feld leer, um das aktuelle Netzwerk des Autoradios zu nutzen.</string>
+    <string name="carplay_network_password">Netzwerkpasswort</string>
+    <string name="carplay_network_password_message">Das Passwort dieses Netzwerks. Das Autoradio sendet es per Bluetooth an das iPhone. Es gehört nicht zum Export der Einstellungen.</string>
     <string name="carplay_native_unavailable_tunnel">Diese Version hat keinen VPN-Tunnel für CarPlay</string>
     <string name="carplay_native_unavailable_signer">Importiere zuerst deine eigene Apple-Identität</string>
     <string name="carplay_native_consent_denied">VPN-Berechtigung verweigert. Natives CarPlay bleibt aus.</string>
@@ -975,6 +986,11 @@
     <string name="carplay_native_import_corrupt">Die Datei ist beschädigt oder abgeschnitten</string>
     <string name="carplay_native_import_wrong_format">Die Dateien brauchen ein PKCS#7-Zertifikat und einen unverschlüsselten PKCS#8-Schlüssel (P-256 oder RSA) im DER- oder PEM-Format</string>
     <string name="carplay_native_import_no_picker">Dieses Gerät hat keine Dateiauswahl</string>
+    <string name="carplay_native_import_local_title">Zertifikat und Schlüssel auswählen</string>
+    <string name="carplay_native_import_local_confirm">Importieren</string>
+    <string name="carplay_native_import_local_none_selected">Wähle mindestens eine Datei aus</string>
+    <string name="carplay_native_import_other_picker">Andere Datei-App</string>
+    <string name="carplay_native_import_local_empty">Keine Zertifikats- oder Schlüsseldateien (.pem, .crt, .cer, .key, .der, .p7b, .pk8) in Download, Dokumente oder dem App-Ordner gefunden.\n\nKopiere deine Dateien in:\n%1$s\n\nund versuche es erneut.</string>
 
     <!-- Brightness, quick settings, key back, backup section -->
     <string name="current_brightness_reading">Aktuelle Helligkeit: %d / 255</string>
@@ -1179,6 +1195,14 @@
     <string name="onb_gps_phone">Verbundenes Telefon</string>
     <string name="onb_do_it_later">Später erledigen</string>
     <string name="onb_display_dpi_label">Größe in Android Auto</string>
+    <string name="onb_carplay_dpi_label">Größe in Apple CarPlay</string>
+    <string name="onb_both_dpi_label">Anzeigegröße (DPI)</string>
+    <string name="carplay_dpi_help">Ein höherer DPI-Wert macht CarPlay-Symbole und -Texte größer; ein niedrigerer Wert macht sie kleiner, sodass mehr auf den Bildschirm passt. Automatisch wählt den empfohlenen Wert für deine Bildschirmgröße. Gilt ab der nächsten CarPlay-Verbindung.</string>
+    <string name="carplay_dpi_summary_auto">Automatisch (%1$d DPI · %2$d×%3$d)</string>
+    <string name="carplay_dpi_summary_manual">%1$d DPI (%2$d×%3$d)</string>
+    <string name="carplay_dpi_row_auto_format">Automatisch (%1$d DPI)</string>
+    <string name="carplay_dpi_row_value_format">%1$d DPI</string>
+    <string name="dpi_row_both_format">Android Auto: %1$s\nApple CarPlay: %2$s</string>
     <string name="onb_dpi_small">Klein</string>
     <string name="onb_dpi_medium">Mittel</string>
     <string name="onb_dpi_large">Groß</string>
@@ -1383,6 +1407,7 @@
     <string name="hotspot_band_5ghz">Nur 5 GHz</string>
     <string name="hotspot_band_24ghz">Nur 2,4 GHz</string>
     <string name="hotspot_band_hint">Bei \"Automatisch\" wird 5 GHz angefordert, bei Bedarf wird auf 2,4 GHz ausgewichen. 2,4 GHz ist bis 720p zuverlässig, wähle daher nur darüber 5 GHz.</string>
+    <string name="hotspot_band_source_hint">\"Nur 5 GHz\" nutzt den Hotspot dieses Geräts, weil Android keiner App erlaubt, das Band eines selbst gestarteten Hotspots zu wählen. Stelle diesen Hotspot in den Geräteeinstellungen auf 5 GHz und trage unten Name und Passwort ein.</string>
     <string name="wifi_direct_band">WiFi Direct Frequenzband</string>
     <string name="wifi_direct_band_auto">Automatisch</string>
     <string name="wifi_direct_band_5ghz">Nur 5 GHz</string>
@@ -1400,7 +1425,7 @@
     <string name="connection_issue_banner_local_hotspot">Dieses Gerät konnte keinen eigenen Hotspot starten, sodass dein Smartphone kein Netzwerk zum Verbinden hatte. Tippe hier, um „System-Hotspot verwenden“ einzuschalten.</string>
     <string name="use_system_hotspot">System-Hotspot verwenden</string>
     <string name="use_system_hotspot_summary">Aus: Die App startet einen eigenen Hotspot und braucht keine Einrichtung.</string>
-    <string name="use_system_hotspot_help">Aus: Ab Android 8 startet die App einen eigenen lokalen Hotspot, und es ist keine Einrichtung nötig. Die Zeilen für Name, Passwort, Schnittstelle, Band und Kanal haben dann keine Wirkung und sind ausgeblendet. Deine Werte bleiben gespeichert. An: Die App nutzt wie bisher den Hotspot dieses Geräts, und du kannst Name, Passwort und Schnittstelle manuell festlegen.</string>
+    <string name="use_system_hotspot_help">Aus: Ab Android 8 startet die App einen eigenen lokalen Hotspot, und es ist keine Einrichtung nötig. Die Zeilen für Name, Passwort, Schnittstelle und Kanal haben dann keine Wirkung und sind ausgeblendet. Deine Werte bleiben gespeichert. An: Die App nutzt wie bisher den Hotspot dieses Geräts, und du kannst Name, Passwort und Schnittstelle manuell festlegen.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Dieses Gerät konnte das WiFi-Direct-Netzwerk für dein Telefon nicht erstellen. Trenne es von anderem WLAN, oder tippe hier, um stattdessen seinen Hotspot zu nutzen.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Eine andere App schaltet WiFi Direct ständig aus, meist eine vorinstallierte Projektions-App wie ZLink oder CarLife. Deaktiviere sie, oder tippe hier, um stattdessen den Hotspot zu nutzen.</string>
     <string name="connection_issue_banner_hotspot_config">Dieses Gerät gibt Hotspot-Name und -Passwort nicht an die App weiter. Tippe hier, um sie manuell einzugeben.</string>
@@ -1412,6 +1437,7 @@
     <string name="connection_issue_banner_video_link_too_slow">Die WLAN-Verbindung war zu langsam für das Video, daher fordert die App vom Smartphone höchstens 720p bei 30 FPS an. Tippe hier, um selbst eine niedrigere Auflösung festzulegen. Ein 5-GHz-Netzwerk hilft ebenfalls.</string>
     <string name="connection_issue_banner_five_ghz_channel_refused">Dieses Gerät wollte den gewählten 5-GHz-Kanal nicht nutzen und hat einen gewählt, den manche Telefone nicht sehen. Tippe hier, um WiFi Direct auf 2,4 GHz umzustellen, das überall funktioniert.</string>
     <string name="connection_issue_banner_headunit_server_deaf">Der Head-Unit-Server von Android Auto auf deinem Telefon antwortet nicht mehr. Stoppe ihn auf dem Telefon und starte ihn in den Entwicklereinstellungen von Android Auto erneut.</string>
+    <string name="connection_issue_banner_aa_projection_role">Android Auto auf diesem Gerät hat nicht die Rolle „Car Projection“, die Android 13 und höher verlangen. Deshalb wird es beendet, sobald sich der Self Mode verbindet. Der Self Mode funktioniert nur, wenn Android Auto eine System-App mit dieser Rolle ist.</string>
     <string name="connection_issue_banner_hands_free_held">Ein anderes Gerät nutzt die Freisprechverbindung dieses Geräts, die Android Auto braucht. Trenne das andere Gerät, dann versucht dieses Gerät es erneut.</string>
     <string name="connection_issue_banner_dismiss">Schließen</string>
     <string name="auto_connect_pill_cancel">Verbinden abbrechen</string>
@@ -1451,8 +1477,11 @@
     <string name="failed_aa_not_system">Fehlgeschlagen: Android Auto ist nicht als System-App installiert!</string>
     <string name="failed_aa_not_installed">Fehlgeschlagen: Android Auto ist nicht installiert!</string>
     <string name="raise_projection_during_call">Während Anrufen in Android Auto bleiben</string>
-    <string name="raise_projection_during_call_description">Im Self Mode holt die Projektion wieder über den Anrufbildschirm des Smartphones, damit Anrufe in der Android-Auto-Oberfläche angenommen und beendet werden. Auf FYT-Geräten fordert die App das Gerät auf, die eigene Anrufleiste und den eigenen Anrufbildschirm nicht anzuzeigen, solange Android Auto im Vordergrund ist. Das funktioniert nicht auf jedem Gerät oder mit jeder Firmware-Version.</string>
-    <string name="raise_projection_during_call_summary">Self Mode und FYT-Geräte. Blendet den Anrufbildschirm aus. Nicht immer möglich.</string>
+    <string name="raise_projection_during_call_description">Wenn ein Anrufbildschirm Android Auto verdeckt, holt die App Android Auto wieder nach vorn. Das funktioniert auf dem Smartphone im Self Mode und auf Geräten, die Anrufe selbst annehmen. Auf FYT-Geräten und einigen anderen Geräten fordert die App das Gerät auf, die eigene Anrufleiste nicht anzuzeigen. Das funktioniert nicht auf jedem Gerät oder mit jeder Firmware-Version.</string>
+    <string name="raise_projection_during_call_summary">Holt Android Auto wieder über den Anrufbildschirm. Funktioniert nicht auf jedem Gerät.</string>
+    <string name="keep_calls_on_phone">Anrufe auf dem Smartphone lassen</string>
+    <string name="keep_calls_on_phone_summary">Anrufe bleiben bei Android Auto am Smartphone. Der Ton kommt vom Smartphone.</string>
+    <string name="keep_calls_on_phone_description">Solange Android Auto läuft, bleiben Anrufe auf dem Smartphone. Bei manchen Geräten fordert die App das Gerät auf, seine Freisprechfunktion für das Smartphone auszuschalten. Bei anderen hält die App die Freisprechverbindung des Smartphones. Die Bluetooth-Telefon-App dieses Geräts kann sie dann nicht belegen. Anrufe klingeln und laufen auf dem Smartphone, mit dessen Mikrofon, und der Anrufbildschirm des Geräts bleibt aus. Der Anrufton kommt nicht aus den Fahrzeuglautsprechern. Nach dem Ende von Android Auto nimmt dieses Gerät eventuell erst wieder Anrufe an, wenn sich das Smartphone erneut verbindet. Aktiviere das nur, wenn Anrufe über dieses Gerät schlecht klingen oder sein Anrufbildschirm Android Auto verdeckt.</string>
     <string name="show_over_lock_screen">Über dem Sperrbildschirm anzeigen</string>
     <string name="show_over_lock_screen_summary">Karte und Route bleiben gesperrt sichtbar. Berührungen und Tasten wirken nicht.</string>
     <string name="show_over_lock_screen_help">Zeigt das Android-Auto-Bild über dem Sperrbildschirm, damit Karte und Routenführung ohne Entsperren lesbar sind. Solange dieses Gerät gesperrt ist, erreicht nichts das Smartphone: Berührungen, Tasten, der Drehregler und die Sprachtaste werden zurückgehalten, und die Karte wird in den Vordergrund geholt. Einzige Ausnahme sind die „Gesten im gesperrten Zustand“, die die Medientasten für Titel und Wiedergabe senden können. Mit Zurück entsperren Sie per PIN, Muster oder Passwort; danach funktioniert alles wie gewohnt. Musik, Anrufe und der Sprachassistent auf dem Smartphone selbst sind nicht betroffen.</string>
@@ -1469,6 +1498,13 @@
     <string name="audio_stream_settings">Audio-Streams</string>
     <string name="audio_stream_settings_description">Lege fest, über welchen Systemstream jeder Android-Auto-Kanal wiedergegeben wird.</string>
     <string name="audio_stream_settings_info">Android Auto sendet Audio über drei Kanäle: Medien, Ansagen und Systemtöne. Jeder Kanal erreicht die Headunit über einen Systemstream. Der gewählte Stream bestimmt, welcher Lautstärketaste der Kanal folgt und bei vielen Headunits, ob der Verstärker dafür überhaupt eingeschaltet wird. Mit der Lautsprechertaste kannst du vor dem Speichern einen Testton auf dem Stream abspielen.</string>
+    <string name="audio_routing">Audio-Routing</string>
+    <string name="audio_routing_summary">Wie Android-Auto- und CarPlay-Audio für das System gekennzeichnet wird.</string>
+    <string name="audio_routing_auto">Automatisch</string>
+    <string name="audio_routing_streams">Android-Streams</string>
+    <string name="audio_routing_car">Audionutzungen des Autos (Android Automotive)</string>
+    <string name="audio_routing_help">Automatisch: Audionutzungen des Autos in einem Android-Automotive-Auto, Android-Streams auf jedem anderen Autoradio.\n\nAndroid-Streams: Jeder Kanal spielt wie bisher auf dem unten gewählten Stream. Wähle dies, wenn mit den Audionutzungen des Autos Ton fehlt.\n\nAudionutzungen des Autos: Kennzeichnet Ton so wie die eingebauten Auto-Apps, damit Ansagen die Navigationslautstärke nutzen und die Musik leiser stellen, statt sie zu pausieren. Wähle dies, wenn dein Autoradio Audio so verteilt, aber nicht erkannt wird.</string>
+    <string name="audio_routing_car_hint">Die Audionutzungen des Autos sind aktiv, daher gelten die Stream-Auswahlen unten nicht.</string>
     <string name="audio_channel_media">Medien</string>
     <string name="audio_channel_media_description">App-Wiedergabe: Musik, Podcasts, Radio und Hörbücher. Der einzige Kanal, der in Stereo gesendet wird (48 kHz).</string>
     <string name="audio_channel_media_summary">App-Wiedergabe: Musik, Podcasts, Radio, Hörbücher. Stereo, 48 kHz.</string>
@@ -1988,6 +2024,7 @@
     <string name="wifi_scan_summary_wifi_off">Normales WLAN muss beim Hotspot aus sein</string>
     <string name="wifi_scan_title">Automatische WLAN-Suchen pausieren (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">WLAN-Einstellungen öffnen</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto bleibt hinter der Rückfahrkamera, solange das Fahrzeug im Rückwärtsgang ist, und kommt danach zurück. Die Korrektur benötigt den MainUI-Dienst der Headunit.</string>
     <string name="device_specific_pause_projection_reverse_help">Solange das Fahrzeug im Rückwärtsgang ist, gibt die App den Videofokus von Android Auto frei, damit die Rückfahrkamera erscheinen kann. Endet der Rückwärtsgang, kommt die Projektion zurück. Die App liest den Gang aus der MCU des Geräts. Die Korrektur funktioniert daher nur, wo die App die MCU erreicht.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2045,8 +2082,16 @@
     <string name="home_hotspot_not_found">Kein WLAN verbunden. Ist der Hotspot des Handys an?</string>
     <string name="home_wifi_hotspot_hint">Ist der Hotspot des Handys an?</string>
     <string name="home_wifi_off_hint">Zum Verbinden einschalten</string>
+    <string name="maps_audio_only_summary">Nur Navigationshinweise: keine Musik, keine Anrufe auf diesem Gerät.</string>
+    <string name="maps_audio_only_description">Meldet den Hinweis- und den Systemton-Kanal an, aber nicht den Medienkanal. Das Telefon sendet dann keine Musik und keine Medien-App kann über dieses Gerät abspielen. Außerdem wird die Freisprechadresse nicht bekannt gegeben, sodass Android Auto die Telefonie deaktiviert lässt und Anrufe im Telefon bleiben. Assistentenantworten nutzen denselben Hinweiskanal und sind weiterhin hörbar.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI-Zugriff wird geprüft…</string>
+    <string name="device_specific_mainui_unavailable">Kein Zugriff auf MainUI. Die Rückfahrkamera-Funktion ist auf diesem Gerät deaktiviert.</string>
     <string name="device_specific_lynk_co_wifi">WLAN für diese Headunit beheben</string>
     <string name="device_specific_lynk_co_wifi_summary">Ermöglicht der App die Nutzung des internen WLANs der Headunit.</string>
     <string name="device_specific_lynk_co_wifi_help">Nur auf Lynk &amp; Co 09 getestet.</string>
+    <string name="device_specific_tengshi_sound">Fehlenden Android-Auto-Ton beheben</string>
+    <string name="device_specific_tengshi_sound_summary">Schaltet den Ton des Geräts vom Radio auf Android Auto um.</string>
+    <string name="device_specific_tengshi_sound_help">Aktiviere die Option, wenn Android Auto sich verbindet, aber kein Ton zu hören ist oder das Radio weiterläuft. Bei jedem Öffnen von Android Auto schaltet Open Headunit den Ton des Geräts auf Android um. Lass sie aus, wenn du über das eigene Bluetooth des Fahrzeugs hörst.</string>
 </resources>

@@ -17,11 +17,24 @@ class CarPlayBoxPolicyTest {
         assertTrue(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.carlinkitCcpm))
         assertTrue(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.boxStock1520))
         assertTrue(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.boxStock1521))
+        val bare1521AutoBox = UsbDeviceFixtures.box1521Bare.copy(
+            manufacturerName = "Magic Communication Tec.",
+            productName = "Auto Box",
+        )
+        assertTrue(CarPlayBoxPolicy.isBox(bare1521AutoBox))
+        val bare1521AutoBoxF0 = bare1521AutoBox.copy(
+            interfaces = listOf(Interface(0xFF, 0xF0, 0x00, hasBulkIn = true, hasBulkOut = true)),
+        )
+        assertTrue(CarPlayBoxPolicy.isBox(bare1521AutoBoxF0))
     }
 
     @Test
     fun `shapes that are not a box`() {
         assertFalse(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.box1521Bare))
+        val bare1521F0Unnamed = UsbDeviceFixtures.box1521Bare.copy(
+            interfaces = listOf(Interface(0xFF, 0xF0, 0x00, hasBulkIn = true, hasBulkOut = true)),
+        )
+        assertFalse(CarPlayBoxPolicy.isBox(bare1521F0Unnamed))
         assertFalse(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.carlinkitCcpa))
         assertFalse(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.phoneAccessory))
         assertFalse(CarPlayBoxPolicy.isBox(UsbDeviceFixtures.phoneMtp))
@@ -70,6 +83,13 @@ class CarPlayBoxPolicyTest {
             assertEquals("no Android interface", v.reason)
         }
         assertTrue(UsbDeviceIdentityPolicy.evaluate(UsbDeviceFixtures.box1521Bare).accepted)
+        val bare1521AutoBox = UsbDeviceFixtures.box1521Bare.copy(
+            manufacturerName = "Magic Communication Tec.",
+            productName = "Auto Box",
+        )
+        val ccpaBare = UsbDeviceIdentityPolicy.evaluate(bare1521AutoBox)
+        assertFalse(ccpaBare.accepted)
+        assertEquals("Carlinkit box on its own protocol (bare bulk pair), not a phone", ccpaBare.reason)
     }
 
     @Test

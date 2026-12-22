@@ -2,7 +2,9 @@ package com.andrerinas.openheadunit.connection.carplaynative
 
 import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxMessages
 import com.andrerinas.openheadunit.connection.carplaynative.airplay.InfoPlist
+import com.andrerinas.openheadunit.utils.CarPlayDpiPolicy
 import com.andrerinas.openheadunit.utils.Settings
+import com.andrerinas.openheadunit.utils.SystemOptimizer
 
 /** What this unit tells the phone about itself. */
 class CarPlayNativeProduct(
@@ -23,24 +25,36 @@ data class CarPlayNativeOptions(
     val disableAudioOutput: Boolean = false,
     val fps: Int = DEFAULT_FPS,
     val overrideDpi: Int = 0,
+    val displaySizePreset: SystemOptimizer.DisplaySizePreset? = null,
+    val showOemIcon: Boolean = true,
+    val oemIcons: List<InfoPlist.Icon> = emptyList(),
 ) {
     companion object {
         const val DEFAULT_FPS = 60
         const val MIN_FPS = 15
         const val MAX_FPS = 60
 
-        fun fromSettings(settings: Settings, systemNightNow: Boolean): CarPlayNativeOptions {
+        fun fromSettings(
+            settings: Settings,
+            systemNightNow: Boolean,
+            displaySizePreset: SystemOptimizer.DisplaySizePreset,
+            oemIcons: List<InfoPlist.Icon> = emptyList(),
+        ): CarPlayNativeOptions {
             val night = when (settings.nightMode) {
                 Settings.NightMode.NIGHT -> true
                 Settings.NightMode.DAY -> false
                 else -> systemNightNow
             }
+            val showOem = !settings.hideExitButton
             return CarPlayNativeOptions(
                 rightHandDrive = settings.rightHandDrive,
                 nightMode = night,
                 disableAudioOutput = !settings.enableAudioSink,
                 fps = settings.fpsLimit,
-                overrideDpi = settings.dpiPixelDensity,
+                overrideDpi = settings.carPlayDpi,
+                displaySizePreset = displaySizePreset,
+                showOemIcon = showOem,
+                oemIcons = if (showOem) oemIcons else emptyList(),
             )
         }
     }
@@ -62,7 +76,13 @@ object CarPlayNativeInfo {
         wireless: Boolean = false,
     ): InfoPlist.Config {
         val (width, height) = CarPlayBoxMessages.openSize(displayWidth, displayHeight)
-        val effectiveDpi = if (options.overrideDpi > 0) options.overrideDpi else densityDpi.coerceAtLeast(1)
+        val effectiveDpi = CarPlayDpiPolicy.effectiveDpi(
+            storedCarPlayDpi = options.overrideDpi,
+            displayWidth = displayWidth,
+            displayHeight = displayHeight,
+            systemDensityDpi = densityDpi,
+            preset = options.displaySizePreset,
+        )
         val effectiveFps = options.fps.coerceIn(CarPlayNativeOptions.MIN_FPS, CarPlayNativeOptions.MAX_FPS).toLong()
         return InfoPlist.Config(
             deviceName = product.name,
@@ -85,6 +105,7 @@ object CarPlayNativeInfo {
             entertainmentSampleRate = ENTERTAINMENT_SAMPLE_RATE,
             disableAudioOutput = options.disableAudioOutput,
             oemLabel = product.name,
+            icons = if (options.showOemIcon) options.oemIcons else emptyList(),
             rightHandDrive = options.rightHandDrive,
             appearanceSetting = 1,
             offerMainHighMedia = wireless,
